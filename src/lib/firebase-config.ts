@@ -3,9 +3,16 @@ import type { FirebaseOptions } from 'firebase/app'
 /**
  * The web app's settings from the Firebase console (Project settings > Your apps). They identify the
  * project and are not secret: firestore.rules is what keeps each person's progress private.
- * While this is null the app works without accounts.
+ * Set this to null and the app works without accounts.
  */
-const project: FirebaseOptions | null = null
+const project: FirebaseOptions | null = {
+  apiKey: 'AIzaSyA-g3GfB5aZ5rgqY2dk41g8uBh0YgEsdhQ',
+  authDomain: 'quran-app-608cc.firebaseapp.com',
+  projectId: 'quran-app-608cc',
+  storageBucket: 'quran-app-608cc.firebasestorage.app',
+  messagingSenderId: '509430978392',
+  appId: '1:509430978392:web:e6b07519209d3d75f5772d',
+}
 
 /** `VITE_FIREBASE_EMULATOR=1 npm run dev` uses the local emulators instead. */
 export const useEmulator = !!import.meta.env.VITE_FIREBASE_EMULATOR
