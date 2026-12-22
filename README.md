@@ -25,7 +25,21 @@ listening needs an internet connection.
    restarts it at one day.
 3. **Known surahs.** Mark what you already know in Progress, so it enters revision instead of lessons.
 
-Progress is kept in the browser (localStorage). Use Settings > Backup to save or move it.
+Without an account, progress is kept in the browser (localStorage). Settings > Backup saves or moves it.
+
+## Accounts
+
+Signing in with Google or an email address saves progress to the account and merges it across devices.
+Accounts use Firebase Authentication and Cloud Firestore, both within the free Spark plan. To connect a project:
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project and register a web app.
+2. Authentication > Sign-in method: turn on Google and Email/Password. Under Settings > Authorized
+   domains, add the domain that serves the app.
+3. Create a Firestore database in production mode and publish the contents of `firestore.rules`.
+4. Copy the web app's settings into `src/lib/firebase-config.ts`. They are not secret.
+
+While that file holds `null`, the Account page is hidden. To develop against local emulators, run
+`npx firebase-tools emulators:start --project demo-quran` and `VITE_FIREBASE_EMULATOR=1 npm run dev`.
 
 ## Where the content comes from
 

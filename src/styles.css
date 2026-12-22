@@ -67,7 +67,7 @@ main { padding: 40px 32px 200px; min-width: 0; }
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
 input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; accent-color: var(--lapis); margin: 0; flex: none; }
 input[type='range'] { accent-color: var(--lapis); flex: 1; }
-select, input[type='search'] { min-height: 42px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); max-width: 100%; }
+select, input[type='search'], input[type='email'], input[type='password'] { min-height: 42px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); max-width: 100%; }
 
 /* Quran text */
 .quran { font-family: var(--quran-font), 'Amiri Quran', serif; font-size: var(--quran-size); line-height: 2.25; text-align: start; }
@@ -192,6 +192,16 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
 .settings .plan-form { width: 100%; }
 .slider { display: flex; gap: 16px; align-items: center; width: 100%; max-width: 420px; }
 .sample { width: 100%; }
+
+/* Account */
+.account { max-width: 480px; }
+.account-form { display: grid; gap: 14px; justify-items: start; width: 100%; }
+.account-form label { display: grid; gap: 4px; width: 100%; font-weight: 500; }
+.account-form small { font-weight: 400; }
+.btn.google { background: #fff; color: #1f1f1f; border-color: #747775; }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.or { display: flex; align-items: center; gap: 12px; color: var(--soft); }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* Player */
 .player { position: fixed; z-index: 4; inset-block-end: 0; inset-inline: 208px 0; background: var(--surface); border-block-start: 1px solid var(--line); padding: 10px 32px; display: grid; gap: 6px; box-shadow: 0 -6px 24px rgb(0 0 0 / .06); }

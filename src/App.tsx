@@ -1,10 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Icon, type IconName } from './components/Icon'
 import { PlayerBar } from './components/PlayerBar'
+import { accountsAvailable } from './lib/account'
 import { useT, type Key } from './lib/i18n'
 import { player } from './lib/player'
 import { loadQuran, PAGES, TOTAL, type Quran } from './lib/quran'
 import { useStore } from './lib/store'
+import { Account } from './views/Account'
 import { Index } from './views/Index'
 import { Progress } from './views/Progress'
 import { PageReader, VerseReader } from './views/Reader'
@@ -21,6 +23,7 @@ const NAV: { href: string; key: Key; icon: IconName; match: string[] }[] = [
   { href: '#/', key: 'today', icon: 'sun', match: ['', 'learn', 'review'] },
   { href: '#/quran', key: 'quran', icon: 'book', match: ['quran', 'read', 'page'] },
   { href: '#/progress', key: 'progress', icon: 'grid', match: ['progress'] },
+  ...(accountsAvailable ? [{ href: '#/account', key: 'account' as const, icon: 'user' as const, match: ['account'] }] : []),
   { href: '#/settings', key: 'settings', icon: 'sliders', match: ['settings'] },
 ]
 
@@ -44,6 +47,7 @@ export function App() {
 
   const page = () => {
     if (failed) return <div className="empty"><p>{t('loadError')}</p><button type="button" className="btn primary" onClick={() => location.reload()}>{t('reload')}</button></div>
+    if (view === 'account' && accountsAvailable) return <Account />
     if (!q) return <p className="empty" role="status">{t('loading')}</p>
     const int = (x: string, min: number, max: number) => (/^\d+$/.test(x) && +x >= min && +x <= max ? +x : null)
     if (view === 'quran') return <Index q={q} tab={a} />

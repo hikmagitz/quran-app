@@ -9,5 +9,8 @@ import '@fontsource/amiri-quran/400.css'
 import '@fontsource/scheherazade-new/arabic-400.css'
 import './styles.css'
 import { App } from './App'
+import { startAccounts } from './lib/account'
+
+startAccounts()
 
 createRoot(document.getElementById('root')!).render(<App />)
