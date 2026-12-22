@@ -1,0 +1,139 @@
+import { useSyncExternalStore } from 'react'
+import { audioUrl, loadTimings, type Quran } from './quran'
+import { getState } from './store'
+
+export interface PlayerState {
+  status: 'idle' | 'loading' | 'playing' | 'paused' | 'waiting' | 'error'
+  /** Verse being recited, or about to be while the basmala plays. */
+  verse: number
+  basmala: boolean
+  /** Words being recited, as [first, end). */
+  words: readonly [number, number] | null
+  from: number
+  to: number
+  loop: boolean
+  /** Which repetition of the verse this is, from 1. */
+  pass: number
+}
+
+const idle: PlayerState = { status: 'idle', verse: -1, basmala: false, words: null, from: 0, to: 0, loop: false, pass: 1 }
+
+class Player {
+  private state = idle
+  private listeners = new Set<() => void>()
+  private audio: HTMLAudioElement | null = null
+  private preload: HTMLAudioElement | null = null
+  private quran!: Quran
+  private timer = 0
+  private frame = 0
+  private segments: number[] = []
+  /** Raised whenever playback moves, so late callbacks from the old position do nothing. */
+  private turn = 0
+
+  init(q: Quran) { this.quran = q }
+  get = () => this.state
+  subscribe = (l: () => void) => { this.listeners.add(l); return () => { this.listeners.delete(l) } }
+  private set(p: Partial<PlayerState>) { this.state = { ...this.state, ...p }; this.listeners.forEach((l) => l()) }
+
+  play(from: number, to: number, opts: { loop?: boolean; start?: number } = {}) {
+    this.set({ from, to, loop: opts.loop ?? false })
+    this.go(opts.start ?? from, 1, true)
+  }
+
+  toggle() {
+    const { status, verse, pass } = this.state
+    if (status === 'playing' || status === 'loading') { this.audio?.pause(); this.set({ status: 'paused' }) }
+    else if (status === 'waiting') { clearTimeout(this.timer); this.advance() }
+    else if (status === 'paused') { this.start() }
+    else if (status === 'error') this.go(verse, pass, false)
+  }
+  skip(by: 1 | -1) {
+    const { verse, from, to } = this.state
+    this.go(Math.min(to, Math.max(from, verse + by)), 1, false)
+  }
+  toggleLoop() { this.set({ loop: !this.state.loop }) }
+  stop() { this.halt(); this.set(idle) }
+  /** Applies a change of reciter to the verse now playing. */
+  reload() { if (this.state.status === 'playing' || this.state.status === 'loading' || this.state.status === 'waiting') this.go(this.state.verse, this.state.pass, false); else if (this.state.status !== 'idle') this.stop() }
+  setRate(rate: number) { if (this.audio) this.audio.playbackRate = rate }
+
+  private halt() {
+    this.turn++
+    clearTimeout(this.timer)
+    cancelAnimationFrame(this.frame)
+    this.audio?.pause()
+  }
+
+  private go(verse: number, pass: number, allowBasmala: boolean) {
+    this.halt()
+    const turn = this.turn
+    const s = this.quran.surahOf(verse)
+    const ayah = this.quran.ayahOf(verse)
+    const basmala = allowBasmala && pass === 1 && ayah === 1 && s.id !== 1 && s.id !== 9
+    const { reciter } = getState()
+    this.segments = []
+    this.set({ verse, pass, basmala, words: null })
+    if (!basmala) void loadTimings(reciter).then((t) => { if (turn === this.turn) this.segments = t[verse] ?? [] })
+
+    const audio = (this.audio ??= new Audio())
+    audio.src = basmala ? audioUrl(reciter, 1, 1) : audioUrl(reciter, s.id, ayah)
+    audio.onended = () => { if (turn === this.turn) this.ended() }
+    audio.onerror = () => { if (turn === this.turn) { cancelAnimationFrame(this.frame); this.set({ status: 'error', words: null }) } }
+    audio.onplaying = () => { if (turn === this.turn) { this.set({ status: 'playing' }); this.track(turn) } }
+    this.start()
+
+    if (verse < this.state.to) {
+      const n = verse + 1
+      this.preload ??= new Audio()
+      this.preload.preload = 'auto'
+      this.preload.src = audioUrl(reciter, this.quran.surahOf(n).id, this.quran.ayahOf(n))
+    }
+  }
+
+  private start() {
+    const turn = this.turn
+    const audio = this.audio!
+    this.set({ status: 'loading' })
+    audio.play().then(() => { audio.playbackRate = getState().rate }).catch((e: DOMException) => {
+      // AbortError only means playback was paused or moved on before it began.
+      if (turn === this.turn && e.name !== 'AbortError') this.set({ status: 'error', words: null })
+    })
+  }
+
+  private track(turn: number) {
+    cancelAnimationFrame(this.frame)
+    const tick = () => {
+      if (turn !== this.turn || this.state.status !== 'playing') return
+      const t = this.audio!.currentTime * 1000
+      const seg = this.segments
+      let hit: [number, number] | null = null
+      for (let k = 0; k < seg.length; k += 4) if (t >= seg[k + 2] && t < seg[k + 3]) { hit = [seg[k], seg[k + 1]]; break }
+      const now = this.state.words
+      // Between two words keep the last one lit instead of flickering.
+      if (hit && (now?.[0] !== hit[0] || now?.[1] !== hit[1])) this.set({ words: hit })
+      this.frame = requestAnimationFrame(tick)
+    }
+    tick()
+  }
+
+  private ended() {
+    cancelAnimationFrame(this.frame)
+    if (this.state.basmala) return this.go(this.state.verse, 1, false)
+    const { echo } = getState()
+    if (!echo) return this.advance()
+    this.set({ status: 'waiting', words: null })
+    const audio = this.audio!
+    this.timer = window.setTimeout(() => this.advance(), (audio.duration / audio.playbackRate) * 1000 + 700)
+  }
+
+  private advance() {
+    const { verse, pass, to, from, loop } = this.state
+    if (pass < getState().repeat) this.go(verse, pass + 1, false)
+    else if (verse < to) this.go(verse + 1, 1, true)
+    else if (loop) this.go(from, 1, false)
+    else this.stop()
+  }
+}
+
+export const player = new Player()
+export const usePlayer = () => useSyncExternalStore(player.subscribe, player.get)

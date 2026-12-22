@@ -1,0 +1,75 @@
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Icon, type IconName } from './components/Icon'
+import { PlayerBar } from './components/PlayerBar'
+import { useT, type Key } from './lib/i18n'
+import { player } from './lib/player'
+import { loadQuran, PAGES, TOTAL, type Quran } from './lib/quran'
+import { useStore } from './lib/store'
+import { Index } from './views/Index'
+import { Progress } from './views/Progress'
+import { PageReader, VerseReader } from './views/Reader'
+import { Settings } from './views/Settings'
+import { Study } from './views/Study'
+import { Today } from './views/Today'
+
+const useHash = () => useSyncExternalStore(
+  (l) => { window.addEventListener('hashchange', l); return () => window.removeEventListener('hashchange', l) },
+  () => window.location.hash,
+)
+
+const NAV: { href: string; key: Key; icon: IconName; match: string[] }[] = [
+  { href: '#/', key: 'today', icon: 'sun', match: ['', 'learn', 'review'] },
+  { href: '#/quran', key: 'quran', icon: 'book', match: ['quran', 'read', 'page'] },
+  { href: '#/progress', key: 'progress', icon: 'grid', match: ['progress'] },
+  { href: '#/settings', key: 'settings', icon: 'sliders', match: ['settings'] },
+]
+
+export function App() {
+  const s = useStore()
+  const { t, lang } = useT()
+  const [q, setQ] = useState<Quran | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [view = '', a = '', b = ''] = useHash().replace(/^#\/?/, '').split('/')
+
+  useEffect(() => { loadQuran().then((x) => { player.init(x); setQ(x) }, () => setFailed(true)) }, [])
+  useEffect(() => {
+    const root = document.documentElement
+    root.lang = lang
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr'
+    root.dataset.theme = s.theme
+    root.style.setProperty('--quran-font', s.font === 'amiri' ? "'Amiri Quran'" : "'Scheherazade New'")
+    root.style.setProperty('--quran-size', `${s.size}px`)
+  }, [lang, s.theme, s.font, s.size])
+  useEffect(() => { if (view !== 'read') window.scrollTo(0, 0) }, [view, a, b])
+
+  const page = () => {
+    if (failed) return <div className="empty"><p>{t('loadError')}</p><button type="button" className="btn primary" onClick={() => location.reload()}>{t('reload')}</button></div>
+    if (!q) return <p className="empty" role="status">{t('loading')}</p>
+    const int = (x: string, min: number, max: number) => (/^\d+$/.test(x) && +x >= min && +x <= max ? +x : null)
+    if (view === 'quran') return <Index q={q} tab={a} />
+    if (view === 'read') {
+      const surah = q.surahs[(int(a, 1, 114) ?? 1) - 1]
+      return <VerseReader key={surah.id} q={q} surah={surah} ayah={int(b, 1, surah.count)} />
+    }
+    if (view === 'page') return <PageReader key={a} q={q} page={int(a, 1, PAGES) ?? 1} />
+    if (view === 'learn' || view === 'review') {
+      const from = int(a, 0, TOTAL - 1), to = int(b, 0, TOTAL - 1)
+      if (from !== null && to !== null && from <= to && q.surahOf(from) === q.surahOf(to)) return <Study key={`${view}${a}-${b}`} q={q} from={from} to={to} mode={view} />
+    }
+    if (view === 'progress') return <Progress q={q} />
+    if (view === 'settings') return <Settings q={q} />
+    return <Today q={q} />
+  }
+
+  return (
+    <div className="shell">
+      <nav className="nav" aria-label="Main">
+        {NAV.map((n) => (
+          <a key={n.href} href={n.href} aria-current={n.match.includes(view) ? 'page' : undefined}><Icon name={n.icon} /><span>{t(n.key)}</span></a>
+        ))}
+      </nav>
+      <main>{page()}</main>
+      {q && <PlayerBar q={q} />}
+    </div>
+  )
+}
