@@ -51,7 +51,8 @@ export function Account() {
   if (a.status === 'in') return (
     <div className="narrow settings account">
       <h1>{t('account')}</h1>
-      <div>
+      <div className="who">
+        <span className="avatar" aria-hidden="true">{a.email?.[0]?.toUpperCase()}</span>
         <p>{t('signedInAs')} <strong><bdi>{a.email}</bdi></strong></p>
         <p role="status" className={a.sync === 'error' ? 'bad' : 'muted'}>{t(a.sync === 'saving' ? 'syncSaving' : a.sync === 'error' ? 'syncError' : 'syncSaved')}</p>
       </div>
@@ -63,16 +64,18 @@ export function Account() {
       {message}
       <section>
         <h2>{t('deleteAccount')}</h2>
-        <p className="muted">{t('deleteNote')}</p>
-        {deleting ? (
-          <form className="account-form" onSubmit={(e) => { e.preventDefault(); void attempt(async () => { await deleteAccount(password); return 'deleted' }) }}>
-            {a.password && <label>{t('password')}<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>}
-            <div className="study-tools">
-              <button type="submit" className="btn danger" disabled={busy}>{t('deleteConfirm')}</button>
-              <button type="button" className="btn" disabled={busy} onClick={() => { setDeleting(false); setPassword('') }}>{t('cancel')}</button>
-            </div>
-          </form>
-        ) : <button type="button" className="btn" onClick={() => { setDeleting(true); setNote(null) }}>{t('deleteAccount')}</button>}
+        <div className="group">
+          <p className="muted">{t('deleteNote')}</p>
+          {deleting ? (
+            <form className="account-form" onSubmit={(e) => { e.preventDefault(); void attempt(async () => { await deleteAccount(password); return 'deleted' }) }}>
+              {a.password && <label>{t('password')}<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>}
+              <div className="study-tools">
+                <button type="submit" className="btn danger" disabled={busy}>{t('deleteConfirm')}</button>
+                <button type="button" className="btn" disabled={busy} onClick={() => { setDeleting(false); setPassword('') }}>{t('cancel')}</button>
+              </div>
+            </form>
+          ) : <button type="button" className="btn" onClick={() => { setDeleting(true); setNote(null) }}>{t('deleteAccount')}</button>}
+        </div>
       </section>
     </div>
   )

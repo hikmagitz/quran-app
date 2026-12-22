@@ -37,17 +37,18 @@ function ReaderTools({ q, mode, at }: { q: Quran; mode: 'verses' | 'page'; at: (
     <div className="reader-tools">
       <Choice label={t('quran')} value={mode} onChange={go} options={[{ value: 'verses', label: t('byVerse') }, { value: 'page', label: t('byPage') }]} />
       {mode === 'verses' && <>
-        <label className="check"><input type="checkbox" checked={s.showEn} onChange={(e) => setState({ showEn: e.target.checked })} />{t('english')}</label>
-        <label className="check"><input type="checkbox" checked={s.showFr} onChange={(e) => setState({ showFr: e.target.checked })} />{t('french')}</label>
+        <button type="button" className="pill" aria-pressed={s.showEn} onClick={() => setState({ showEn: !s.showEn })}><Icon name="check" />{t('english')}</button>
+        <button type="button" className="pill" aria-pressed={s.showFr} onClick={() => setState({ showFr: !s.showFr })}><Icon name="check" />{t('french')}</button>
       </>}
     </div>
   )
 }
 
+/** The illuminated headpiece that opens a surah in a printed mushaf, then the basmala. */
 export function SurahHead({ q, surah }: { q: Quran; surah: Surah }) {
   return (
     <header className="surah-head" lang="ar" dir="rtl">
-      <h2>سُورَةُ {surah.ar}</h2>
+      <h2 className="ornate">سُورَةُ {surah.ar}</h2>
       {surah.id !== 1 && surah.id !== 9 && <p className="quran">{q.arabic[0]}</p>}
     </header>
   )
@@ -103,12 +104,19 @@ export function VerseReader({ q, surah, ayah }: { q: Quran; surah: Surah; ayah: 
 
   return (
     <div className="reader">
-      <div className="reader-top">
-        <div>
-          <h1>{names.surah(surah)}</h1>
-          <p className="muted">{names.meaning(surah)} · {t(surah.type)} · {t('verses', { n: surah.count })}</p>
+      <div className="reader-bar">
+        <div className="turn">
+          {surah.id > 1 && <a className="icon-btn" href={`#/read/${surah.id - 1}`} title={t('prevSurah')} aria-label={t('prevSurah')}><Icon name="start" /></a>}
+          <select aria-label={t('chooseSurah')} value={surah.id} onChange={(e) => { location.hash = `#/read/${e.target.value}` }}>
+            {q.surahs.map((x) => <option key={x.id} value={x.id}>{x.id}. {names.surah(x)}</option>)}
+          </select>
+          {surah.id < 114 && <a className="icon-btn" href={`#/read/${surah.id + 1}`} title={t('nextSurah')} aria-label={t('nextSurah')}><Icon name="end" /></a>}
         </div>
-        <button type="button" className="btn primary" onClick={() => player.play(from, to)}><Icon name="play" />{t('playSurah')}</button>
+        <button type="button" className="btn primary" onClick={() => player.play(from, to)}><Icon name="play" /><span>{t('playSurah')}</span></button>
+      </div>
+      <div>
+        <h1>{names.surah(surah)}</h1>
+        <p className="muted">{names.meaning(surah)} · {t(surah.type)} · {t('verses', { n: surah.count })}</p>
       </div>
       <ReaderTools q={q} mode="verses" at={() => { const { last } = getState(); return last >= from && last <= to ? last : from }} />
       <SurahHead q={q} surah={surah} />
@@ -129,7 +137,7 @@ export function VerseReader({ q, surah, ayah }: { q: Quran; surah: Surah; ayah: 
 
 export function PageReader({ q, page }: { q: Quran; page: number }) {
   const p = usePlayer()
-  const { t } = useT()
+  const { t, lang } = useT()
   const names = useNames()
   const [from, to] = q.pageRange(page)
   const active = p.status !== 'idle' && !p.basmala ? p.verse : -1
@@ -162,12 +170,19 @@ export function PageReader({ q, page }: { q: Quran; page: number }) {
   }
   return (
     <div className="reader">
-      <div className="reader-top">
-        <div>
-          <h1>{t('page', { n: page })}</h1>
-          <p className="muted">{groups.map((g) => names.surah(g.surah)).join(', ')} · {t('juzN', { n: q.juzOf(from) })}</p>
+      <div className="reader-bar">
+        <div className="turn" dir="rtl">
+          {page > 1 && <a className="icon-btn" href={`#/page/${page - 1}`} title={t('prevPage')} aria-label={t('prevPage')}><Icon name="start" /></a>}
+          <select dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-label={t('goTo')} value={page} onChange={(e) => { location.hash = `#/page/${e.target.value}` }}>
+            {Array.from({ length: PAGES }, (_, i) => <option key={i} value={i + 1}>{t('page', { n: i + 1 })}</option>)}
+          </select>
+          {page < PAGES && <a className="icon-btn" href={`#/page/${page + 1}`} title={t('nextPage')} aria-label={t('nextPage')}><Icon name="end" /></a>}
         </div>
-        <button type="button" className="btn primary" onClick={() => player.play(from, to)}><Icon name="play" />{t('playPage')}</button>
+        <button type="button" className="btn primary" onClick={() => player.play(from, to)}><Icon name="play" /><span>{t('playPage')}</span></button>
+      </div>
+      <div>
+        <h1>{t('page', { n: page })}</h1>
+        <p className="muted">{groups.map((g) => names.surah(g.surah)).join(', ')} · {t('juzN', { n: q.juzOf(from) })}</p>
       </div>
       <ReaderTools q={q} mode="page" at={() => from} />
       <article className="mushaf" lang="ar" dir="rtl">

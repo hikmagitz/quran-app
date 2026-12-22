@@ -33,37 +33,37 @@ export function Settings({ q }: { q: Quran }) {
   return (
     <div className="narrow settings">
       <h1>{t('settings')}</h1>
-      <section><h2>{t('reciter')}</h2>
+      <section><h2>{t('reciter')}</h2><div className="group">
         <select aria-label={t('reciter')} value={s.reciter} onChange={(e) => { setState({ reciter: e.target.value }); player.reload() }}>
           {RECITERS.map((r) => <option key={r.id} value={r.id}>{names.reciter(r.id)}</option>)}
         </select>
         <p className="muted">{t('reciterNote')}</p>
-      </section>
-      <section><h2>{t('arabicText')}</h2>
+      </div></section>
+      <section><h2>{t('arabicText')}</h2><div className="group">
         <Choice label={t('arabicText')} value={s.font} onChange={(font) => setState({ font })} options={[{ value: 'amiri', label: t('fontAmiri') }, { value: 'scheherazade', label: t('fontScheh') }]} />
         <label className="slider">{t('textSize')}<input type="range" min={22} max={52} step={2} value={s.size} onChange={(e) => setState({ size: +e.target.value })} /></label>
         <p className="quran sample" lang="ar" dir="rtl">{q.arabic[1]}</p>
-      </section>
-      <section><h2>{t('translations')}</h2>
+      </div></section>
+      <section><h2>{t('translations')}</h2><div className="group">
         <label className="check"><input type="checkbox" checked={s.showEn} onChange={(e) => setState({ showEn: e.target.checked })} />{t('english')}</label>
         <label className="check"><input type="checkbox" checked={s.showFr} onChange={(e) => setState({ showFr: e.target.checked })} />{t('french')}</label>
-      </section>
-      {s.plan && <section><h2>{t('plan')}</h2><PlanForm plan={s.plan} donePages={memorizedPages(q, memorizedMap(q.arabic.length, s.passages))} onSave={(plan) => setState({ plan })} /></section>}
-      <section><h2>{t('language')}</h2>
+      </div></section>
+      {s.plan && <section><h2>{t('plan')}</h2><div className="group"><PlanForm plan={s.plan} donePages={memorizedPages(q, memorizedMap(q.arabic.length, s.passages))} onSave={(plan) => setState({ plan })} /></div></section>}
+      <section><h2>{t('language')}</h2><div className="group">
         <Choice label={t('language')} value={s.lang} onChange={(lang) => setState({ lang })} options={[{ value: 'en', label: 'English' }, { value: 'fr', label: 'Français' }, { value: 'ar', label: 'العربية' }]} />
-      </section>
-      <section><h2>{t('theme')}</h2>
+      </div></section>
+      <section><h2>{t('theme')}</h2><div className="group">
         <Choice label={t('theme')} value={s.theme} onChange={(theme) => setState({ theme })} options={[{ value: 'auto', label: t('tAuto') }, { value: 'light', label: t('tLight') }, { value: 'dark', label: t('tDark') }]} />
-      </section>
-      <section><h2>{t('backup')}</h2>
+      </div></section>
+      <section><h2>{t('backup')}</h2><div className="group">
         <p className="muted">{t('backupNote')}</p>
         <div className="study-tools">
           <button type="button" className="btn" onClick={download}>{t('download')}</button>
           <label className="btn file">{t('restore')}<input type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) void restore(f); e.target.value = '' }} /></label>
         </div>
         {note && <p role="status" className={note.bad ? 'bad' : ''}>{note.text}</p>}
-      </section>
-      <section><h2>{t('sources')}</h2><p className="muted">{t('sourcesText')}</p></section>
+      </div></section>
+      <section><h2>{t('sources')}</h2><div className="group"><p className="muted">{t('sourcesText')}</p></div></section>
     </div>
   )
 }

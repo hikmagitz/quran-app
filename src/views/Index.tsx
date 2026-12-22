@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Icon } from '../components/Icon'
+import { memorizedMap } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
 import { PAGES, searchVerses, type Quran } from '../lib/quran'
@@ -23,6 +25,10 @@ export function Index({ q, tab }: { q: Quran; tab: string }) {
     return () => { live = false; clearTimeout(timer) }
   }, [query, q])
 
+  const known = memorizedMap(q.arabic.length, s.passages)
+  const isKnown = (id: number) => { const [from, to] = q.surahRange(id); return known.subarray(from, to + 1).every(Boolean) }
+  const last = q.surahOf(s.last)
+
   const verseLink = (i: number) => {
     const surah = q.surahOf(i)
     return (
@@ -41,8 +47,8 @@ export function Index({ q, tab }: { q: Quran; tab: string }) {
     <ul className="surahs">{surahs.map((x) => (
       <li key={x.id}><a href={`#/read/${x.id}`}>
         <span className="num">{x.id}</span>
-        <span><strong>{names.surah(x)}</strong><small>{names.meaning(x)} · {t(x.type)} · {t('verses', { n: x.count })}</small></span>
-        <span className="ar-name" lang="ar">{x.ar}</span>
+        <span><strong>{names.surah(x)}</strong><small>{names.meaning(x)}</small></span>
+        <span className="surah-end"><span className="ar-name" lang="ar">{x.ar}</span><small>{isKnown(x.id) && <span className="known" role="img" title={t('lDone')} aria-label={t('lDone')}><Icon name="check" /></span>}{t('verses', { n: x.count })}</small></span>
       </a></li>
     ))}</ul>
   )
@@ -51,7 +57,7 @@ export function Index({ q, tab }: { q: Quran; tab: string }) {
     <div className="wide">
       <h1>{t('quran')}</h1>
       <div className="index-tools">
-        <input type="search" value={query} placeholder={t('search')} aria-label={t('search')} onChange={(e) => setQuery(e.target.value)} dir="auto" />
+        <span className="search"><Icon name="search" /><input type="search" value={query} placeholder={t('search')} aria-label={t('search')} onChange={(e) => setQuery(e.target.value)} dir="auto" /></span>
         <label>{t('goTo')}
           <select value="" onChange={(e) => { location.hash = `#/page/${e.target.value}` }}>
             <option value="" disabled>–</option>
@@ -59,6 +65,13 @@ export function Index({ q, tab }: { q: Quran; tab: string }) {
           </select>
         </label>
       </div>
+      {!query.trim() && s.last > 0 && (
+        <a className="resume" href={`#/read/${last.id}/${q.ayahOf(s.last)}`}>
+          <span>{t('continueReading')}</span>
+          <strong>{names.surah(last)} <bdi>{last.id}:{q.ayahOf(s.last)}</bdi></strong>
+          <span className="ar-name" lang="ar">{last.ar}</span>
+        </a>
+      )}
       {query.trim() ? (
         <>
           {surahs.length > 0 && surahList}

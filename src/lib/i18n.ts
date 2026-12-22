@@ -43,6 +43,14 @@ const T = {
   streakDays: ['{n} days in a row', "{n} jours d'affilée", '{n:أيام متتالية|يومًا متتاليًا}'],
   streakOne: ['1 day in a row', "1 jour d'affilée", 'يوم واحد'],
   pagesOf: ['{n} of 604 pages memorized', '{n} pages mémorisées sur 604', 'حفظت {n} من 604 صفحة'],
+  pagesOfShort: ['of 604 pages', 'pages sur 604', 'من 604 صفحة'],
+  leftToday: ['{n} to do today', "{n} à faire aujourd'hui", 'المتبقي اليوم: {n}'],
+  after: ['After that', 'Ensuite', 'بعد ذلك'],
+  doneToday: ['Done for today', "Terminé pour aujourd'hui", 'أتممت ورد اليوم'],
+  week: ['Last 7 days', '7 derniers jours', 'آخر 7 أيام'],
+  practised: ['practised', 'pratiqué', 'تم'],
+  notPractised: ['no practice', 'pas de pratique', 'لم يتم'],
+  seeProgress: ['See progress', 'Voir les progrès', 'اعرض التقدم'],
   // index
   surahs: ['Surahs', 'Sourates', 'السور'],
   juz: ['Juz', 'Juz', 'الجزء'],
@@ -74,7 +82,9 @@ const T = {
   goTo: ['Go to page', 'Aller à la page', 'اذهب إلى صفحة'],
   sajda: ['Prostration verse', 'Verset de prosternation', 'آية سجدة'],
   tapToHear: ['Select a verse to hear the recitation from there.', "Sélectionnez un verset pour écouter la récitation à partir de là.", 'اختر آية للاستماع من موضعها.'],
+  chooseSurah: ['Choose a surah', 'Choisir une sourate', 'اختر سورة'],
   // player
+  options: ['Recitation options', 'Options de récitation', 'خيارات التلاوة'],
   play: ['Play', 'Lecture', 'تشغيل'],
   pause: ['Pause', 'Pause', 'إيقاف مؤقت'],
   stop: ['Stop', 'Arrêter', 'إيقاف'],
@@ -207,6 +217,13 @@ const LOCALE: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', ar: 'ar-u-nu-la
 export const formatDay = (lang: Lang, day: string, opts: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) => {
   const [y, m, d] = day.split('-').map(Number)
   return new Intl.DateTimeFormat(LOCALE[lang], opts).format(new Date(y, m - 1, d))
+}
+
+/** The Umm al-Qura date. The locally sighted date can differ by a day. */
+export const formatHijri = (lang: Lang, day: string) => {
+  const [y, m, d] = day.split('-').map(Number)
+  const locale = { en: 'en-GB', fr: 'fr-FR', ar: 'ar' }[lang]
+  return new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d))
 }
 
 export function useT() {

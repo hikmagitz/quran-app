@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useT } from '../lib/i18n'
 import { player, usePlayer } from '../lib/player'
 import type { Quran } from '../lib/quran'
@@ -15,12 +15,24 @@ export function PlayerBar({ q }: { q: Quran }) {
   const { t } = useT()
   const names = useNames()
   useEffect(() => { player.setRate(s.rate) }, [s.rate])
-  if (p.status === 'idle') return null
+  const [open, setOpen] = useState(false)
+  const bar = useRef<HTMLElement>(null)
+  const idle = p.status === 'idle'
+  // The page keeps this much room free below its content and above its own bottom buttons.
+  useLayoutEffect(() => {
+    const el = bar.current
+    if (!el) return
+    const root = document.documentElement.style
+    const seen = new ResizeObserver(() => root.setProperty('--player', `${el.offsetHeight}px`))
+    seen.observe(el)
+    return () => { seen.disconnect(); root.removeProperty('--player') }
+  }, [idle])
+  if (idle) return null
 
   const busy = p.status === 'playing' || p.status === 'loading'
   const surah = q.surahOf(p.verse)
   return (
-    <section className="player" aria-label={t('play')}>
+    <section ref={bar} className="player" aria-label={t('play')}>
       <div className="player-main">
         <div className="player-buttons" dir="ltr">
           <button type="button" className="icon-btn" title={t('prevVerse')} aria-label={t('prevVerse')} onClick={() => player.skip(-1)}><Icon name="prev" /></button>
@@ -33,9 +45,10 @@ export function PlayerBar({ q }: { q: Quran }) {
             {p.status === 'error' ? t('audioError') : p.status === 'waiting' ? t('yourTurn') : <>{names.reciter(s.reciter)}{s.repeat > 1 && <bdi> · {p.pass}/{s.repeat}</bdi>}</>}
           </span>
         </p>
+        <button type="button" className="icon-btn options-btn" title={t('options')} aria-label={t('options')} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="sliders" /></button>
         <button type="button" className="icon-btn" title={t('stop')} aria-label={t('stop')} onClick={() => player.stop()}><Icon name="stop" /></button>
       </div>
-      <div className="player-options">
+      <div className={open ? 'player-options open' : 'player-options'}>
         <label>{t('repeatVerse')}
           <select value={s.repeat} onChange={(e) => setState({ repeat: +e.target.value })}>{REPEATS.map((n) => <option key={n} value={n}>{n}×</option>)}</select>
         </label>

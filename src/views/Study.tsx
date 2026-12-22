@@ -46,6 +46,10 @@ export function Study({ q, from, to, mode }: { q: Quran; from: number; to: numbe
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const revealButton = step > 0 && (
+    <button type="button" className={mode === 'review' ? 'btn primary' : 'btn'} disabled={nextVerse === undefined} title={t('spaceKey')} onClick={() => nextVerse !== undefined && reveal(nextVerse)}>{t('revealWord')}</button>
+  )
+
   const finish = () => {
     const today = dayKey()
     setState({ passages: learn(getState().passages, [from, to], today) })
@@ -61,11 +65,13 @@ export function Study({ q, from, to, mode }: { q: Quran; from: number; to: numbe
 
   return (
     <div className="narrow study">
-      <p><a href="#/">{t('today')}</a></p>
-      <h1>{name.name} <bdi className="muted">{name.verses}</bdi></h1>
+      <header className="study-head">
+        <a className="icon-btn" href="#/" title={t('today')} aria-label={t('today')}><Icon name="stop" /></a>
+        <h1>{name.name} <bdi className="muted">{name.verses}</bdi></h1>
+      </header>
       {mode === 'learn' && (
         <ol className="steps">{STEPS.map((k, n) => (
-          <li key={k}><button type="button" aria-current={n === step ? 'step' : undefined} onClick={() => move(n)}><b>{n + 1}</b>{t(k)}</button></li>
+          <li key={k}><button type="button" aria-current={n === step ? 'step' : undefined} className={n < step ? 'done' : ''} onClick={() => move(n)}><b>{n < step ? <Icon name="check" /> : n + 1}</b>{t(k)}</button></li>
         ))}</ol>
       )}
       <p className="lead">{t(HINTS[step])}</p>
@@ -73,7 +79,6 @@ export function Study({ q, from, to, mode }: { q: Quran; from: number; to: numbe
       <div className="study-tools">
         <button type="button" className={step === 0 ? 'btn primary' : 'btn'} onClick={() => player.play(from, to, { loop: step === 0 })}><Icon name="play" />{t('hearReciter')}</button>
         {step > 0 && <>
-          <button type="button" className="btn" disabled={nextVerse === undefined} title={t('spaceKey')} onClick={() => nextVerse !== undefined && reveal(nextVerse)}>{t('revealWord')}</button>
           <button type="button" className="btn" onClick={() => setShown(nextVerse === undefined ? {} : Object.fromEntries(verses.map((i) => [i, hiddenIn(i)])))}>{t(nextVerse === undefined ? 'hideAgain' : 'revealAll')}</button>
         </>}
       </div>
@@ -106,12 +111,13 @@ export function Study({ q, from, to, mode }: { q: Quran; from: number; to: numbe
       {step === 2 && <Recorder />}
 
       {mode === 'learn' ? (
-        <div className="pager">
-          {step > 0 ? <button type="button" className="btn" onClick={() => move(step - 1)}>{t('back')}</button> : <span />}
+        <div className="dock">
+          {step > 0 && <button type="button" className="btn" title={t('back')} aria-label={t('back')} onClick={() => move(step - 1)}><Icon name="start" /></button>}
+          {revealButton}
           {step < 2 ? <button type="button" className="btn primary" onClick={() => move(step + 1)}>{t('next')}</button>
             : <button type="button" className="btn primary" onClick={finish}>{t('memorized')}</button>}
         </div>
-      ) : passage && (
+      ) : passage && <>
         <section className="grades">
           <h2>{t('howWas')}</h2>
           <div>{GRADES.map(({ grade: g, key }) => {
@@ -119,7 +125,8 @@ export function Study({ q, from, to, mode }: { q: Quran; from: number; to: numbe
             return <button key={g} type="button" className={`btn g-${g}`} onClick={() => grade(g)}><strong>{t(key)}</strong><small>{days === 1 ? t('inDay') : t('inDays', { n: days })}</small></button>
           })}</div>
         </section>
-      )}
+        {nextVerse !== undefined && <div className="dock">{revealButton}</div>}
+      </>}
     </div>
   )
 }

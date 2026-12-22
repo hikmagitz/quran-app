@@ -1,8 +1,9 @@
+import { Icon } from '../components/Icon'
 import { PlanForm } from '../components/PlanForm'
-import { dayKey, duePassages, memorizedMap, nextLesson, streak } from '../lib/hifz'
-import { formatDay, useT } from '../lib/i18n'
+import { addDays, dayKey, duePassages, memorizedMap, nextLesson, streak } from '../lib/hifz'
+import { formatDay, formatHijri, useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
-import { PAGES, type Quran } from '../lib/quran'
+import { TOTAL, type Quran } from '../lib/quran'
 import { setState, useStore } from '../lib/store'
 import { useState } from 'react'
 
@@ -31,8 +32,10 @@ export function Today({ q }: { q: Quran }) {
 
   if (!s.plan) return (
     <div className="narrow">
-      <h1>{t('planTitle')}</h1>
-      <p className="lead">{t('planIntro')}</p>
+      <header className="hero ornate">
+        <h1>{t('planTitle')}</h1>
+        <p>{t('planIntro')}</p>
+      </header>
       <PlanForm plan={null} donePages={pages} submit={t('startPlan')} onSave={(plan) => setState({ plan })} />
       <p className="muted"><a href="#/progress">{t('alreadyKnow')}</a></p>
       {reading}
@@ -45,39 +48,79 @@ export function Today({ q }: { q: Quran }) {
   const complete = s.passages.length > 0 && known.every(Boolean)
   const nextDue = s.passages.map((p) => p.due).sort()[0]
 
-  const revision = (
-    <section key="rev" className="block">
-      <h2>{t('revision')}</h2>
-      {due.length > 0 ? (
-        <>
-          <p className="muted">{t('revisionFirst')}</p>
-          <ul className="rows">{due.map((p) => {
-            const r = names.range(q, p.from, p.to)
-            return <li key={p.from}><div><strong>{r.name}</strong><bdi className="muted">{r.verses}</bdi></div><p className="peek" lang="ar" dir="rtl">{q.arabic[p.from]}</p><a className="btn" href={`#/review/${p.from}/${p.to}`}>{t('revise')}</a></li>
-          })}</ul>
-        </>
-      ) : <p className="muted">{t('revisionNone')} {nextDue && t('revisionNext', { date: formatDay(lang, nextDue) })}</p>}
-    </section>
-  )
-  const fresh = (
-    <section key="new" className="block">
-      <h2>{t('newLesson')}</h2>
-      {complete ? <p>{t('allDone')}</p> : lesson.length > 0 ? (
-        <ul className="rows">{lesson.map(([from, to]) => {
-          const r = names.range(q, from, to)
-          return <li key={from}><div><strong>{r.name}</strong><bdi className="muted">{r.verses}</bdi></div><p className="peek" lang="ar" dir="rtl">{q.arabic[from]}</p><a className="btn primary" href={`#/learn/${from}/${to}`}>{t('learnThis')}</a></li>
-        })}</ul>
-      ) : <p>{t('lessonDone')} <button type="button" className="link" onClick={() => setExtra(true)}>{t('learnMore')}</button></p>}
-    </section>
-  )
+  const tasks = [
+    ...due.map((p) => ({ kind: 'review' as const, from: p.from, to: p.to })),
+    ...lesson.map(([from, to]) => ({ kind: 'learn' as const, from, to })),
+  ]
+  const [first, ...rest] = tasks
+  const label = (kind: 'review' | 'learn') => t(kind === 'review' ? 'revision' : 'newLesson')
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
+  // How much of each juz is memorized, by pages.
+  const juz = q.mushaf.juz.map((from, i) => {
+    const end = q.mushaf.juz[i + 1] ?? TOTAL
+    let sum = 0, all = 0
+    for (let v = from; v < end; v++) { all += q.weights[v]; if (known[v]) sum += q.weights[v] }
+    return sum / all
+  })
 
   return (
-    <div className="narrow">
-      <h1>{formatDay(lang, today)}</h1>
-      <div className="meter" role="img" aria-label={t('pagesOf', { n: roundPages(pages) })}><i style={{ inlineSize: `${(pages / PAGES) * 100}%` }} /></div>
-      <p className="meter-text"><span>{t('pagesOf', { n: roundPages(pages) })}</span>{days > 0 && <span>{days === 1 ? t('streakOne') : t('streakDays', { n: days })}</span>}</p>
-      {due.length > 0 ? [revision, fresh] : [fresh, revision]}
-      {reading}
+    <div className="wide">
+      <header className="day">
+        <h1>{formatDay(lang, today)}</h1>
+        <p className="muted">{formatHijri(lang, today)}</p>
+      </header>
+
+      {first ? (() => {
+        const r = names.range(q, first.from, first.to)
+        return (
+          <section className="hero ornate">
+            <p className="hero-label"><strong>{label(first.kind)}</strong><span>{t('leftToday', { n: tasks.length })}</span></p>
+            <p className="hero-verse" lang="ar" dir="rtl">{q.arabic[first.from]}</p>
+            <div className="hero-foot">
+              <h2>{r.name} <bdi>{r.verses}</bdi></h2>
+              <a className="btn light" href={`#/${first.kind}/${first.from}/${first.to}`}>{t(first.kind === 'review' ? 'revise' : 'learnThis')}<Icon name="end" /></a>
+            </div>
+          </section>
+        )
+      })() : (
+        <section className="hero ornate">
+          <h2>{t('doneToday')}</h2>
+          <p>{complete ? t('allDone') : t('lessonDone')} {nextDue && t('revisionNext', { date: formatDay(lang, nextDue) })}</p>
+          {!complete && <button type="button" className="btn light" onClick={() => setExtra(true)}>{t('learnMore')}</button>}
+        </section>
+      )}
+
+      <div className="day-grid">
+        <div className="block">
+          {rest.length > 0 && <>
+            <h2>{t('after')}</h2>
+            {due.length > 0 && lesson.length > 0 && <p className="muted">{t('revisionFirst')}</p>}
+            <ul className="rows">{rest.map((x) => {
+              const r = names.range(q, x.from, x.to)
+              return (
+                <li key={x.from}><a href={`#/${x.kind}/${x.from}/${x.to}`}>
+                  <span><small>{label(x.kind)}</small><strong>{r.name}</strong> <bdi className="muted">{r.verses}</bdi></span>
+                  <span className="peek" lang="ar" dir="rtl">{q.arabic[x.from]}</span>
+                  <Icon name="end" />
+                </a></li>
+              )
+            })}</ul>
+          </>}
+          {first && lesson.length === 0 && !complete && <p className="muted">{t('lessonDone')} <button type="button" className="link" onClick={() => setExtra(true)}>{t('learnMore')}</button></p>}
+          {reading}
+        </div>
+        <aside className="block">
+          <h2>{t('progress')}</h2>
+          <p className="figure"><strong>{roundPages(pages)}</strong> <span>{t('pagesOfShort')}</span></p>
+          <div className="juz-bar" role="img" aria-label={t('pagesOf', { n: roundPages(pages) })}>{juz.map((x, i) => <i key={i} title={t('juzN', { n: i + 1 })}><b style={{ blockSize: `${x > 0 ? Math.max(12, x * 100) : 0}%` }} /></i>)}</div>
+          <a href="#/progress">{t('seeProgress')}</a>
+          <h2>{t('week')}</h2>
+          <ol className="week">{week.map((d) => (
+            <li key={d} className={s.log[d] ? 'on' : ''} aria-label={`${formatDay(lang, d)}: ${t(s.log[d] ? 'practised' : 'notPractised')}`}><i>{s.log[d] && <Icon name="check" />}</i><span aria-hidden="true">{formatDay(lang, d, { weekday: lang === 'ar' ? 'narrow' : 'short' })}</span></li>
+          ))}</ol>
+          {days > 0 && <p className="muted">{days === 1 ? t('streakOne') : t('streakDays', { n: days })}</p>}
+        </aside>
+      </div>
     </div>
   )
 }

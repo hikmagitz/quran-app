@@ -13,6 +13,8 @@ const PATHS = {
   grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   sliders: <><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0115 0" /></>,
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   start: <path d="M15 5l-7 7 7 7" />,
   end: <path d="M9 5l7 7-7 7" />,
 }

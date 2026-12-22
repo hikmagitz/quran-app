@@ -16,12 +16,14 @@ export const VerseText = memo(function VerseText({ text, ayah, litFrom = -1, lit
   let n = -1
   return (
     <>
-      {text.split(' ').map((token, k) => {
-        if (!isWord(token)) return <Fragment key={k}>{token} </Fragment>
+      {text.split(' ').map((token, k, all) => {
+        // The verse number never starts a line on its own.
+        const gap = k === all.length - 1 ? '\u00a0' : ' '
+        if (!isWord(token)) return <Fragment key={k}>{token}{gap}</Fragment>
         n++
         const covered = hidden?.(n)
         const cls = covered ? 'w covered' : n >= litFrom && n < litTo ? 'w lit' : 'w'
-        return <Fragment key={k}><span className={cls} aria-hidden={covered || undefined}>{token}</span> </Fragment>
+        return <Fragment key={k}><span className={cls} aria-hidden={covered || undefined}>{token}</span>{gap}</Fragment>
       })}
       <span className="ayah-end">{'\u06DD' + arabicDigits(ayah)}</span>
     </>

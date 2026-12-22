@@ -66,8 +66,9 @@ export function App() {
   }
 
   return (
-    <div className="shell">
+    <div className={view === 'learn' || view === 'review' ? 'shell focus' : 'shell'}>
       <nav className="nav" aria-label="Main">
+        <a className="brand" href="#/" tabIndex={-1} aria-hidden="true"><img src="./icon.svg" alt="" width="36" height="36" /><span>Hifz<b lang="ar">حِفْظ</b></span></a>
         {NAV.map((n) => (
           <a key={n.href} href={n.href} aria-current={n.match.includes(view) ? 'page' : undefined}><Icon name={n.icon} /><span>{t(n.key)}</span></a>
         ))}

@@ -66,7 +66,8 @@ export function Progress({ q }: { q: Quran }) {
           <li key={x.id}>
             <span className="num">{x.id}</span>
             <a href={`#/read/${x.id}`}><strong>{names.surah(x)}</strong></a>
-            <span className="muted">{done === 1 ? '100%' : done > 0 ? `${Math.max(1, Math.floor(done * 100))}%` : ''}</span>
+            {done > 0 && <span className="bar"><i style={{ inlineSize: `${done * 100}%` }} /></span>}
+            <span className="muted pct">{done === 1 ? '100%' : done > 0 ? `${Math.max(1, Math.floor(done * 100))}%` : ''}</span>
             {done > 0 && <button type="button" className="link" aria-label={`${t('unlearn')}: ${names.surah(x)}`} onClick={() => change(x, false)}>{t('unlearn')}</button>}
             {done < 1 && <button type="button" className="link" aria-label={`${t('knowIt')}: ${names.surah(x)}`} onClick={() => change(x, true)}>{t('knowIt')}</button>}
           </li>
