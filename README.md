@@ -48,6 +48,11 @@ service or key. It picks the method used in the chosen country, and the page let
 stays on the device and is not saved to accounts, but a downloaded backup includes it. `src/lib/prayer.ts` holds the
 methods. `node scripts/build-cities.mjs` rebuilds the list of cities.
 
+## Tajweed
+
+`src/lib/tajweed.ts` holds the lessons in the three languages. An example names a verse, a range of words and the letters
+to colour, so its text always comes from the Quran data. The tests check every example and quotation against that text.
+
 ## Where the content comes from
 
 | Content | Source |

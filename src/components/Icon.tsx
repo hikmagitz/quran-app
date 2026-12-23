@@ -12,6 +12,7 @@ const PATHS = {
   book: <path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13" />,
   grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   sliders: <><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></>,
+  sound: <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3" />,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0115 0" /></>,
   mosque: <path d="M3.5 20h17M5.5 20v-7h13v7M6.5 13c0-3.6 3.6-4.4 5.5-7 1.9 2.6 5.5 3.4 5.5 7M12 6V3.5M10 20v-2.5a2 2 0 014 0V20" />,
   pin: <><path d="M12 21c4.5-4.6 6.5-8 6.5-11a6.5 6.5 0 00-13 0c0 3 2 6.4 6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>,

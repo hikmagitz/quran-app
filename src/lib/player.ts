@@ -12,11 +12,23 @@ export interface PlayerState {
   from: number
   to: number
   loop: boolean
+  /** Only these words of a single verse are played, as [first, end). */
+  clip: readonly [number, number] | null
   /** Which repetition of the verse this is, from 1. */
   pass: number
 }
 
-const idle: PlayerState = { status: 'idle', verse: -1, basmala: false, words: null, from: 0, to: 0, loop: false, pass: 1 }
+const idle: PlayerState = { status: 'idle', verse: -1, basmala: false, words: null, from: 0, to: 0, loop: false, clip: null, pass: 1 }
+
+/** The stretch of a verse's audio that holds the words [first, end), or null when it is not known. */
+export function clipSpan(segments: number[], [first, end]: readonly [number, number]): [number, number] | null {
+  let from = Infinity, to = -1
+  for (let k = 0; k < segments.length; k += 4) if (segments[k] < end && segments[k + 1] > first) {
+    from = Math.min(from, segments[k + 2])
+    to = Math.max(to, segments[k + 3])
+  }
+  return to < 0 ? null : [from, to]
+}
 
 class Player {
   private state = idle
@@ -27,6 +39,8 @@ class Player {
   private timer = 0
   private frame = 0
   private segments: number[] = []
+  /** Start and end of the clip in milliseconds. */
+  private span: [number, number] | null = null
   /** Raised whenever playback moves, so late callbacks from the old position do nothing. */
   private turn = 0
 
@@ -35,8 +49,8 @@ class Player {
   subscribe = (l: () => void) => { this.listeners.add(l); return () => { this.listeners.delete(l) } }
   private set(p: Partial<PlayerState>) { this.state = { ...this.state, ...p }; this.listeners.forEach((l) => l()) }
 
-  play(from: number, to: number, opts: { loop?: boolean; start?: number } = {}) {
-    this.set({ from, to, loop: opts.loop ?? false })
+  play(from: number, to: number, opts: { loop?: boolean; start?: number; clip?: [number, number] } = {}) {
+    this.set({ from, to, loop: opts.loop ?? false, clip: opts.clip ?? null })
     this.go(opts.start ?? from, 1, true)
   }
 
@@ -69,18 +83,32 @@ class Player {
     const turn = this.turn
     const s = this.quran.surahOf(verse)
     const ayah = this.quran.ayahOf(verse)
-    const basmala = allowBasmala && pass === 1 && ayah === 1 && s.id !== 1 && s.id !== 9
+    const { clip } = this.state
+    const basmala = !clip && allowBasmala && pass === 1 && ayah === 1 && s.id !== 1 && s.id !== 9
     const { reciter } = getState()
     this.segments = []
+    this.span = null
     this.set({ verse, pass, basmala, words: null })
-    if (!basmala) void loadTimings(reciter).then((t) => { if (turn === this.turn) this.segments = t[verse] ?? [] })
+    const timed = basmala ? null : loadTimings(reciter).then((t) => { if (turn === this.turn) this.segments = t[verse] ?? [] })
 
     const audio = (this.audio ??= new Audio())
     audio.src = basmala ? audioUrl(reciter, 1, 1) : audioUrl(reciter, s.id, ayah)
     audio.onended = () => { if (turn === this.turn) this.ended() }
     audio.onerror = () => { if (turn === this.turn) { cancelAnimationFrame(this.frame); this.set({ status: 'error', words: null }) } }
     audio.onplaying = () => { if (turn === this.turn) { this.set({ status: 'playing' }); this.track(turn) } }
-    this.start()
+    if (clip) {
+      this.set({ status: 'loading' })
+      void timed!.then(() => {
+        if (turn !== this.turn) return
+        // Without timings for this verse, the whole verse plays.
+        this.span = clipSpan(this.segments, clip)
+        const seek = () => { if (turn === this.turn && this.span) audio.currentTime = this.span[0] / 1000 }
+        // Safari ignores a seek made before it knows the length of the file.
+        if (audio.readyState >= 1) seek()
+        else audio.addEventListener('loadedmetadata', seek, { once: true })
+        if (this.state.status === 'loading') this.start()
+      })
+    } else this.start()
 
     if (verse < this.state.to) {
       const n = verse + 1
@@ -105,6 +133,7 @@ class Player {
     const tick = () => {
       if (turn !== this.turn || this.state.status !== 'playing') return
       const t = this.audio!.currentTime * 1000
+      if (this.span && t >= this.span[1]) { this.audio!.pause(); return this.ended() }
       const seg = this.segments
       let hit: [number, number] | null = null
       for (let k = 0; k < seg.length; k += 4) if (t >= seg[k + 2] && t < seg[k + 3]) { hit = [seg[k], seg[k + 1]]; break }
@@ -123,7 +152,8 @@ class Player {
     if (!echo) return this.advance()
     this.set({ status: 'waiting', words: null })
     const audio = this.audio!
-    this.timer = window.setTimeout(() => this.advance(), (audio.duration / audio.playbackRate) * 1000 + 700)
+    const length = this.span ? this.span[1] - this.span[0] : audio.duration * 1000
+    this.timer = window.setTimeout(() => this.advance(), length / audio.playbackRate + 700)
   }
 
   private advance() {

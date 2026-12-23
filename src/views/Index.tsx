@@ -85,6 +85,7 @@ export function Index({ q, tab }: { q: Quran; tab: string }) {
             {([['', 'surahs'], ['juz', 'juz'], ['bookmarks', 'bookmarks']] as const).map(([id, key]) => (
               <a key={id} href={id ? `#/quran/${id}` : '#/quran'} aria-current={tab === id ? 'true' : undefined}>{t(key)}</a>
             ))}
+            <a className="phone-only" href="#/tajweed">{t('tajweed')}</a>
           </div>
           {tab === 'juz' ? (
             <ul className="surahs">{q.mushaf.juz.map((from, i) => (

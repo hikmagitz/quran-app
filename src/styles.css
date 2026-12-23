@@ -1,7 +1,7 @@
 :root {
   --bg: #ffffff; --surface: #ffffff; --sunk: #f3f5fa; --ink: #131d33; --soft: #545f78; --line: #dce2ee;
   --lapis: #1d4aa8; --lapis-ink: #ffffff; --wash: #e8eefb; --deep: #173b8c; --gold: #86600f; --lit: #ffe39a; --bad: #a8322a;
-  --part: #a3bdec; --due: #d79a1e;
+  --part: #a3bdec; --due: #d79a1e; --mark: #c02a1d;
   --ui: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --side: 224px;
   --star: polygon(100.0% 50.0%, 87.9% 65.7%, 85.4% 85.4%, 65.7% 87.9%, 50.0% 100.0%, 34.3% 87.9%, 14.6% 85.4%, 12.1% 65.7%, 0.0% 50.0%, 12.1% 34.3%, 14.6% 14.6%, 34.3% 12.1%, 50.0% 0.0%, 65.7% 12.1%, 85.4% 14.6%, 87.9% 34.3%);
@@ -10,12 +10,12 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
   --bg: #0b1120; --surface: #131c31; --sunk: #18233c; --ink: #e9eef8; --soft: #a0adc6; --line: #28344f;
   --lapis: #9dbcf8; --lapis-ink: #0b1120; --wash: #1a2949; --deep: #1a3575; --gold: #dfbd72; --lit: #6a5012; --bad: #f09a92;
-  --part: #44639b; --due: #dfbd72; color-scheme: dark;
+  --part: #44639b; --due: #dfbd72; --mark: #ff9c8a; color-scheme: dark;
 } }
 :root[data-theme='dark'] {
   --bg: #0b1120; --surface: #131c31; --sunk: #18233c; --ink: #e9eef8; --soft: #a0adc6; --line: #28344f;
   --lapis: #9dbcf8; --lapis-ink: #0b1120; --wash: #1a2949; --deep: #1a3575; --gold: #dfbd72; --lit: #6a5012; --bad: #f09a92;
-  --part: #44639b; --due: #dfbd72; color-scheme: dark;
+  --part: #44639b; --due: #dfbd72; --mark: #ff9c8a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-block: 88px 180px; }
@@ -223,6 +223,33 @@ legend { padding: 0; margin-block-end: 8px; font-weight: 600; }
 .inline-verse { cursor: pointer; border-radius: 6px; }
 .inline-verse:hover, .inline-verse.playing { background: var(--wash); }
 
+/* Tajweed */
+.phone-only { display: none; }
+.lesson-head { display: grid; gap: 8px; }
+.lesson-head .back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-inline-start: -4px; text-decoration: none; font-weight: 500; }
+.lesson-head .ar-name { font-size: 28px; color: var(--gold); }
+.rule { display: grid; gap: 14px; padding-block: 28px; border-block-start: 1px solid var(--line); }
+.rule-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; }
+.rule-head h2 { font-size: 20px; }
+.rule-head .ar-name { color: var(--gold); }
+.rule > p { max-width: 65ch; }
+.rule-letters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rule-letters b { display: grid; place-items: center; min-width: 42px; height: 46px; padding-inline: 8px; border-radius: 10px; background: var(--wash); color: var(--lapis); font: 400 24px/1 'Scheherazade New', serif; }
+.rule-letters .counts { padding: 6px 14px; border-radius: 99px; background: var(--sunk); font-weight: 600; font-size: 14px; }
+.rule .ar, .lead .ar { font-family: 'Amiri Quran', serif; font-size: 1.2em; line-height: 1; }
+.sign-list { display: grid; }
+.sign-list div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 52px; padding-block: 6px; }
+.sign-list div + div { border-block-start: 1px solid var(--line); }
+.sign-list dt { font: 400 26px/1.7 'Scheherazade New', serif; color: var(--lapis); text-align: center; }
+.sign-list dt.ref { font: 600 16px/1.5 var(--ui); }
+.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap: 12px; }
+.example { display: grid; grid-template-rows: 1fr auto; padding: 8px 16px; border-radius: 16px; background: var(--sunk); }
+.example.playing { background: var(--wash); }
+.example .quran { font-size: 30px; text-align: center; align-self: center; }
+.example mark { background: none; color: var(--mark); }
+.example-foot { display: flex; align-items: center; justify-content: space-between; margin-inline: -8px; }
+.example-foot a { padding: 10px 8px; }
+
 /* Study */
 .study-head { display: flex; align-items: center; gap: 8px; margin-inline-start: -12px; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -317,13 +344,17 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
 @media (max-width: 1040px) { .day-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .shell { display: block; --tabs: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .nav a.wide-only { display: none; }
+  .phone-only { display: inline; }
+  .tabs { gap: 18px; }
+  .sign-list div { grid-template-columns: 84px minmax(0, 1fr); }
   .shell.focus { --tabs: 0px; }
   .shell.focus .nav, .nav .brand { display: none; }
   .nav { position: fixed; z-index: 5; inset: auto 0 0; height: var(--tabs); padding: 0 4px env(safe-area-inset-bottom, 0px); gap: 0; flex-direction: row; background: var(--surface); border-block-start: 1px solid var(--line); }
   .nav a, .nav a:hover { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; font-size: 12px; border-radius: 0; background: none; }
-  .nav a[aria-current] { background: none; color: var(--lapis); font-weight: 600; }
+  .nav a[aria-current], .nav a.near { background: none; color: var(--lapis); font-weight: 600; }
   .nav a .icon { box-sizing: content-box; padding: 3px 14px; border-radius: 14px; }
-  .nav a[aria-current] .icon { background: var(--wash); }
+  .nav a[aria-current] .icon, .nav a.near .icon { background: var(--wash); }
   main { padding: 24px 16px calc(32px + var(--tabs) + var(--player, 0px)); }
   h1 { font-size: 26px; }
   .hero { padding: 22px 20px; }

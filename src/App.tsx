@@ -13,6 +13,7 @@ import { Progress } from './views/Progress'
 import { PageReader, VerseReader } from './views/Reader'
 import { Settings } from './views/Settings'
 import { Study } from './views/Study'
+import { Tajweed } from './views/Tajweed'
 import { Today } from './views/Today'
 
 const useHash = () => useSyncExternalStore(
@@ -20,9 +21,11 @@ const useHash = () => useSyncExternalStore(
   () => window.location.hash,
 )
 
-const NAV: { href: string; key: Key; icon: IconName; match: string[] }[] = [
+const NAV: { href: string; key: Key; icon: IconName; match: string[]; wide?: boolean }[] = [
   { href: '#/', key: 'today', icon: 'sun', match: ['', 'learn', 'review'] },
   { href: '#/quran', key: 'quran', icon: 'book', match: ['quran', 'read', 'page'] },
+  // On phones the bar has no room for this one: it is reached from the Quran tab.
+  { href: '#/tajweed', key: 'tajweed', icon: 'sound', match: ['tajweed'], wide: true },
   { href: '#/prayer', key: 'prayer', icon: 'mosque', match: ['prayer'] },
   { href: '#/progress', key: 'progress', icon: 'grid', match: ['progress'] },
   ...(accountsAvailable ? [{ href: '#/account', key: 'account' as const, icon: 'user' as const, match: ['account'] }] : []),
@@ -54,6 +57,7 @@ export function App() {
     if (!q) return <p className="empty" role="status">{t('loading')}</p>
     const int = (x: string, min: number, max: number) => (/^\d+$/.test(x) && +x >= min && +x <= max ? +x : null)
     if (view === 'quran') return <Index q={q} tab={a} />
+    if (view === 'tajweed') return <Tajweed key={a} q={q} id={a} />
     if (view === 'read') {
       const surah = q.surahs[(int(a, 1, 114) ?? 1) - 1]
       return <VerseReader key={surah.id} q={q} surah={surah} ayah={int(b, 1, surah.count)} />
@@ -73,7 +77,7 @@ export function App() {
       <nav className="nav" aria-label="Main">
         <a className="brand" href="#/" tabIndex={-1} aria-hidden="true"><img src="./icon.svg" alt="" width="36" height="36" /><span>Hifz<b lang="ar">حِفْظ</b></span></a>
         {NAV.map((n) => (
-          <a key={n.href} href={n.href} aria-current={n.match.includes(view) ? 'page' : undefined}><Icon name={n.icon} /><span>{t(n.key)}</span></a>
+          <a key={n.href} href={n.href} className={n.wide ? 'wide-only' : n.key === 'quran' && view === 'tajweed' ? 'near' : undefined} aria-current={n.match.includes(view) ? 'page' : undefined}><Icon name={n.icon} /><span>{t(n.key)}</span></a>
         ))}
       </nav>
       <main>{page()}</main>
