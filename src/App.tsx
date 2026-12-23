@@ -8,6 +8,7 @@ import { loadQuran, PAGES, TOTAL, type Quran } from './lib/quran'
 import { useStore } from './lib/store'
 import { Account } from './views/Account'
 import { Index } from './views/Index'
+import { Prayer } from './views/Prayer'
 import { Progress } from './views/Progress'
 import { PageReader, VerseReader } from './views/Reader'
 import { Settings } from './views/Settings'
@@ -22,6 +23,7 @@ const useHash = () => useSyncExternalStore(
 const NAV: { href: string; key: Key; icon: IconName; match: string[] }[] = [
   { href: '#/', key: 'today', icon: 'sun', match: ['', 'learn', 'review'] },
   { href: '#/quran', key: 'quran', icon: 'book', match: ['quran', 'read', 'page'] },
+  { href: '#/prayer', key: 'prayer', icon: 'mosque', match: ['prayer'] },
   { href: '#/progress', key: 'progress', icon: 'grid', match: ['progress'] },
   ...(accountsAvailable ? [{ href: '#/account', key: 'account' as const, icon: 'user' as const, match: ['account'] }] : []),
   { href: '#/settings', key: 'settings', icon: 'sliders', match: ['settings'] },
@@ -46,6 +48,7 @@ export function App() {
   useEffect(() => { if (view !== 'read') window.scrollTo(0, 0) }, [view, a, b])
 
   const page = () => {
+    if (view === 'prayer') return <Prayer />
     if (failed) return <div className="empty"><p>{t('loadError')}</p><button type="button" className="btn primary" onClick={() => location.reload()}>{t('reload')}</button></div>
     if (view === 'account' && accountsAvailable) return <Account />
     if (!q) return <p className="empty" role="status">{t('loading')}</p>

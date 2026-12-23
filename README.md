@@ -41,6 +41,13 @@ Accounts use Firebase Authentication and Cloud Firestore, both within the free S
 While that file holds `null`, the Account page is hidden. To develop against local emulators, run
 `npx firebase-tools emulators:start --project demo-quran` and `VITE_FIREBASE_EMULATOR=1 npm run dev`.
 
+## Prayer times
+
+The Prayer tab calculates times in the browser with [adhan](https://github.com/batoulapps/adhan-js), so it needs no
+service or key. It picks the method used in the chosen country, and the page lets you choose another. The location
+stays on the device and is not saved to accounts, but a downloaded backup includes it. `src/lib/prayer.ts` holds the
+methods. `node scripts/build-cities.mjs` rebuilds the list of cities.
+
 ## Where the content comes from
 
 | Content | Source |
@@ -52,6 +59,7 @@ While that file holds `null`, the Account page is hidden. To develop against loc
 | Search spelling | `ara-quransimple` from github.com/fawazahmed0/quran-api |
 | Recitations | everyayah.com |
 | Word timings | github.com/cpfair/quran-align, CC BY 4.0 |
+| Cities | GeoNames (geonames.org), CC BY 4.0, via `all-the-cities` |
 | Fonts | Amiri Quran, Scheherazade New, IBM Plex (SIL Open Font License) |
 
 `scripts/build-data.mjs` builds `public/data/` from these sources. The only change to the Arabic is

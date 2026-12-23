@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Order, Passage } from './hifz'
 import type { Lang } from './i18n'
+import { isPlace, METHOD_IDS, type PrayerSettings } from './prayer'
 
 export interface State {
   lang: Lang
@@ -20,6 +21,8 @@ export interface State {
   log: Record<string, { learned: number; revised: number }>
   bookmarks: number[]
   last: number
+  /** Stays on the device: accounts never receive the location. */
+  prayer: PrayerSettings
 }
 
 const KEY = 'quran-hifz-v1'
@@ -27,6 +30,7 @@ const defaults: State = {
   lang: 'en', theme: 'auto', showEn: true, showFr: true, size: 32, font: 'amiri', view: 'verses',
   reciter: 'Husary_Muallim_128kbps', rate: 1, repeat: 1, echo: false,
   plan: null, passages: [], log: {}, bookmarks: [], last: 0,
+  prayer: { place: null, method: 'auto', asr: 'standard' },
 }
 
 const isVerse = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 6236
@@ -53,6 +57,11 @@ export function parseState(raw: unknown): State {
       isDay(d) && v && Number.isFinite(v.learned) && Number.isFinite(v.revised))) as State['log'],
     bookmarks: (Array.isArray(r.bookmarks) ? r.bookmarks : []).filter(isVerse),
     last: pick('last', isVerse),
+    prayer: {
+      place: isPlace(r.prayer?.place) ? r.prayer.place : null,
+      method: METHOD_IDS.includes(r.prayer?.method) ? r.prayer.method : 'auto',
+      asr: r.prayer?.asr === 'hanafi' ? 'hanafi' : 'standard',
+    },
   }
 }
 

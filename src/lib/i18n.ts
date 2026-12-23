@@ -175,6 +175,53 @@ const T = {
   eNetwork: ['The account service could not be reached. Check your connection and try again.', 'Le service de comptes est injoignable. Vérifiez votre connexion et réessayez.', 'تعذر الوصول إلى خدمة الحسابات. تحقق من اتصالك ثم أعد المحاولة.'],
   eTooMany: ['Too many attempts. Wait a few minutes, then try again.', 'Trop de tentatives. Attendez quelques minutes, puis réessayez.', 'محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.'],
   eOther: ['That did not work. Try again in a moment.', "Cela n'a pas fonctionné. Réessayez dans un instant.", 'لم ينجح ذلك. أعد المحاولة بعد قليل.'],
+  // prayer
+  prayer: ['Prayer', 'Prière', 'الصلاة'],
+  prayerTitle: ['Prayer times', 'Horaires de prière', 'مواقيت الصلاة'],
+  prayerIntro: ['Choose where you are to see the five daily prayers, calculated the way your country does.', 'Indiquez où vous êtes pour voir les cinq prières du jour, calculées selon la méthode de votre pays.', 'حدد مكانك لعرض مواقيت الصلوات الخمس محسوبة بطريقة بلدك.'],
+  useLocation: ['Use my location', 'Utiliser ma position', 'استخدم موقعي'],
+  locating: ['Finding your location…', 'Recherche de votre position…', 'جارٍ تحديد موقعك…'],
+  searchCity: ['Or search for a city', 'Ou chercher une ville', 'أو ابحث عن مدينة'],
+  noCity: ['No city found. Try a larger city nearby.', 'Aucune ville trouvée. Essayez une ville plus grande à proximité.', 'لا توجد مدينة مطابقة. جرّب مدينة كبيرة قريبة، أو اكتب اسمها بالحروف اللاتينية.'],
+  placePrivacy: ['Your location stays on this device.', 'Votre position reste sur cet appareil.', 'يبقى موقعك على هذا الجهاز.'],
+  placeDenied: ['Location is blocked. Allow it in your browser, or search for your city.', 'La position est bloquée. Autorisez-la dans votre navigateur, ou cherchez votre ville.', 'تحديد الموقع محجوب. اسمح به في المتصفح أو ابحث عن مدينتك.'],
+  placeError: ['Your location could not be found. Search for your city instead.', "Votre position n'a pas pu être trouvée. Cherchez plutôt votre ville.", 'تعذر تحديد موقعك. ابحث عن مدينتك.'],
+  citiesError: ['The list of cities could not be loaded. Check your connection and type again.', "La liste des villes n'a pas pu être chargée. Vérifiez votre connexion et réessayez.", 'تعذر تحميل قائمة المدن. تحقق من اتصالك ثم اكتب من جديد.'],
+  changePlace: ['Change location', 'Changer de lieu', 'غيّر المكان'],
+  nextPrayer: ['Next prayer', 'Prochaine prière', 'الصلاة القادمة'],
+  inHours: ['in {h} h {m} min', 'dans {h} h {m} min', 'بعد {h} س {m} د'],
+  inMinutes: ['in {m} min', 'dans {m} min', 'بعد {m} د'],
+  fajr: ['Fajr', 'Fajr', 'الفجر'],
+  sunrise: ['Sunrise', 'Lever du soleil', 'الشروق'],
+  dhuhr: ['Dhuhr', 'Dhuhr', 'الظهر'],
+  asr: ['Asr', 'Asr', 'العصر'],
+  maghrib: ['Maghrib', 'Maghrib', 'المغرب'],
+  isha: ['Isha', 'Isha', 'العشاء'],
+  prevDay: ['Previous day', 'Jour précédent', 'اليوم السابق'],
+  nextDay: ['Next day', 'Jour suivant', 'اليوم التالي'],
+  backToday: ['Back to today', "Revenir à aujourd'hui", 'العودة إلى اليوم'],
+  prayerNote: ['These times are calculated. Your mosque may differ by a few minutes, so follow its timetable when you have it.', 'Ces horaires sont calculés. Votre mosquée peut différer de quelques minutes : suivez son calendrier si vous l\'avez.', 'هذه المواقيت محسوبة، وقد يختلف مسجدك ببضع دقائق، فاتبع توقيته إن توفر.'],
+  calculation: ['Calculation', 'Calcul', 'طريقة الحساب'],
+  method: ['Method', 'Méthode', 'الطريقة'],
+  methodAuto: ['Automatic: {m}', 'Automatique : {m}', 'تلقائي: {m}'],
+  asrRule: ['Asr begins', "Début de l'Asr", 'بداية العصر'],
+  asrStandard: ["Maliki, Shafi'i, Hanbali", 'Malikite, chaféite, hanbalite', 'المالكية والشافعية والحنابلة'],
+  asrHanafi: ['Hanafi (later)', 'Hanafite (plus tard)', 'الحنفية (متأخر)'],
+  m_mwl: ['Muslim World League', 'Ligue islamique mondiale', 'رابطة العالم الإسلامي'],
+  m_algeria: ['Algeria', 'Algérie', 'الجزائر'],
+  m_morocco: ['Morocco', 'Maroc', 'المغرب'],
+  m_tunisia: ['Tunisia', 'Tunisie', 'تونس'],
+  m_france: ['France, 12° (Musulmans de France)', 'France, 12° (Musulmans de France)', 'فرنسا، 12° (مسلمو فرنسا)'],
+  m_egypt: ['Egypt', 'Égypte', 'مصر'],
+  m_makkah: ['Umm al-Qura, Makkah', 'Umm al-Qura, La Mecque', 'أم القرى، مكة المكرمة'],
+  m_karachi: ['Karachi, 18°', 'Karachi, 18°', 'كراتشي، 18°'],
+  m_turkey: ['Turkey (Diyanet)', 'Turquie (Diyanet)', 'تركيا (ديانت)'],
+  m_dubai: ['Dubai', 'Dubaï', 'دبي'],
+  m_kuwait: ['Kuwait', 'Koweït', 'الكويت'],
+  m_qatar: ['Qatar', 'Qatar', 'قطر'],
+  m_singapore: ['Southeast Asia', 'Asie du Sud-Est', 'جنوب شرق آسيا'],
+  m_isna: ['North America (ISNA)', 'Amérique du Nord (ISNA)', 'أمريكا الشمالية (ISNA)'],
+  m_moonsighting: ['Moonsighting Committee', 'Moonsighting Committee', 'لجنة رؤية الهلال'],
   // settings
   language: ['App language', "Langue de l'application", 'لغة التطبيق'],
   theme: ['Appearance', 'Apparence', 'المظهر'],
@@ -199,9 +246,9 @@ const T = {
   restoreError: ['This file is not a backup from this app.', "Ce fichier n'est pas une sauvegarde de cette application.", 'هذا الملف ليس نسخة احتياطية من هذا التطبيق.'],
   sources: ['Sources', 'Sources', 'المصادر'],
   sourcesText: [
-    "Arabic: Uthmani text, Hafs from Asim, from The Noble Qur'an Encyclopedia (quranenc.com). English: Saheeh International. French: Muhammad Hamidullah. Both translations via Tanzil (tanzil.net). Recitations: EveryAyah (everyayah.com). Word timings: quran-align by Collin Fair, CC BY 4.0. A translation conveys the meaning and does not replace the Arabic.",
-    "Arabe : texte uthmani, Hafs d'après Asim, de The Noble Qur'an Encyclopedia (quranenc.com). Anglais : Saheeh International. Français : Muhammad Hamidullah. Les deux traductions via Tanzil (tanzil.net). Récitations : EveryAyah (everyayah.com). Minutage des mots : quran-align de Collin Fair, CC BY 4.0. Une traduction rend le sens et ne remplace pas l'arabe.",
-    'النص العربي: الرسم العثماني برواية حفص عن عاصم من موسوعة القرآن الكريم (quranenc.com). الإنجليزية: صحيح إنترناشونال. الفرنسية: محمد حميد الله. الترجمتان عبر تنزيل (tanzil.net). التلاوات: EveryAyah (everyayah.com). توقيت الكلمات: quran-align لكولن فير، CC BY 4.0. الترجمة لمعاني القرآن ولا تغني عن النص العربي.',
+    "Arabic: Uthmani text, Hafs from Asim, from The Noble Qur'an Encyclopedia (quranenc.com). English: Saheeh International. French: Muhammad Hamidullah. Both translations via Tanzil (tanzil.net). Recitations: EveryAyah (everyayah.com). Word timings: quran-align by Collin Fair, CC BY 4.0. Cities: GeoNames, CC BY 4.0. A translation conveys the meaning and does not replace the Arabic.",
+    "Arabe : texte uthmani, Hafs d'après Asim, de The Noble Qur'an Encyclopedia (quranenc.com). Anglais : Saheeh International. Français : Muhammad Hamidullah. Les deux traductions via Tanzil (tanzil.net). Récitations : EveryAyah (everyayah.com). Minutage des mots : quran-align de Collin Fair, CC BY 4.0. Villes : GeoNames, CC BY 4.0. Une traduction rend le sens et ne remplace pas l'arabe.",
+    'النص العربي: الرسم العثماني برواية حفص عن عاصم من موسوعة القرآن الكريم (quranenc.com). الإنجليزية: صحيح إنترناشونال. الفرنسية: محمد حميد الله. الترجمتان عبر تنزيل (tanzil.net). التلاوات: EveryAyah (everyayah.com). توقيت الكلمات: quran-align لكولن فير، CC BY 4.0. المدن: GeoNames، CC BY 4.0. الترجمة لمعاني القرآن ولا تغني عن النص العربي.',
   ],
 } satisfies Record<string, [string, string, string]>
 
@@ -226,7 +273,10 @@ export const formatHijri = (lang: Lang, day: string) => {
   return new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d))
 }
 
+export const formatTime = (lang: Lang, at: Date, timeZone: string) =>
+  new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(at)
+
 export function useT() {
   const { lang } = useStore()
-  return { lang, t: (key: Key, params?: Record<string, string | number>) => translate(lang, key, params) }
+  return { lang, t: (key: Key, params?: Record<string, string | number>, as: Lang = lang) => translate(as, key, params) }
 }

@@ -13,6 +13,7 @@
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@fontsource/scheherazade-new": "^5.3.1",
+    "adhan": "^4.4.6",
     "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -22,10 +23,13 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "all-the-cities": "^3.1.0",
+    "cldr-dates-full": "^49.0.0",
     "puppeteer-core": "^26.3.0",
     "quran-json": "^3.1.2",
     "quran-meta": "^7.1.0",
     "typescript": "^7.1.2",
+    "tz-lookup": "^6.1.25",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
