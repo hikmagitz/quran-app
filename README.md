@@ -53,6 +53,10 @@ methods. `node scripts/build-cities.mjs` rebuilds the list of cities.
 `src/lib/tajweed.ts` holds the lessons in the three languages. An example names a verse, a range of words and the letters
 to colour, so its text always comes from the Quran data. The tests check every example and quotation against that text.
 
+`src/lib/tajweed-colours.ts` finds the letters to colour in a verse from the signs of the Madinah mushaf, as if the words
+are joined and the reader stops at the end of the verse. Two-count madd and heavy letters are left uncoloured, so the
+text stays easy to read.
+
 ## Where the content comes from
 
 | Content | Source |

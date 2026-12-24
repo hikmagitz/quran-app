@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Choice } from '../components/Choice'
 import { PlanForm } from '../components/PlanForm'
+import { TajweedKey } from '../components/TajweedKey'
+import { VerseText } from '../components/Verse'
 import { dayKey, memorizedMap } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
@@ -42,7 +44,9 @@ export function Settings({ q }: { q: Quran }) {
       <section><h2>{t('arabicText')}</h2><div className="group">
         <Choice label={t('arabicText')} value={s.font} onChange={(font) => setState({ font })} options={[{ value: 'amiri', label: t('fontAmiri') }, { value: 'scheherazade', label: t('fontScheh') }]} />
         <label className="slider">{t('textSize')}<input type="range" min={22} max={52} step={2} value={s.size} onChange={(e) => setState({ size: +e.target.value })} /></label>
-        <p className="quran sample" lang="ar" dir="rtl">{q.arabic[1]}</p>
+        <label className="check"><input type="checkbox" checked={s.tajweed} onChange={(e) => setState({ tajweed: e.target.checked })} />{t('tajweedColours')}</label>
+        <p className="quran sample" lang="ar" dir="rtl"><VerseText text={q.arabic[s.tajweed ? 6 : 1]} tajweed={s.tajweed} /></p>
+        {s.tajweed && <TajweedKey />}
       </div></section>
       <section><h2>{t('translations')}</h2><div className="group">
         <label className="check"><input type="checkbox" checked={s.showEn} onChange={(e) => setState({ showEn: e.target.checked })} />{t('english')}</label>

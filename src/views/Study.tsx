@@ -88,7 +88,7 @@ export function Study({ q, from, to, mode }: { q: Quran; from: number; to: numbe
       <ol className="study-verses">{verses.map((i) => {
         const active = p.status !== 'idle' && !p.basmala && p.verse === i
         const words = active ? p.words : null
-        const text = <VerseText text={q.arabic[i]} ayah={q.ayahOf(i)} litFrom={words?.[0]} litTo={words?.[1]}
+        const text = <VerseText text={q.arabic[i]} ayah={q.ayahOf(i)} litFrom={words?.[0]} litTo={words?.[1]} tajweed={s.tajweed}
           hidden={step === 0 ? undefined : (w) => rank(w) >= (shown[i] ?? 0)} />
         return (
           <li key={i} className={active ? 'playing' : ''}>

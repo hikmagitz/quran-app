@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { Choice } from '../components/Choice'
 import { Icon } from '../components/Icon'
+import { TajweedKey } from '../components/TajweedKey'
 import { VerseText } from '../components/Verse'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
@@ -40,23 +41,25 @@ function ReaderTools({ q, mode, at }: { q: Quran; mode: 'verses' | 'page'; at: (
         <button type="button" className="pill" aria-pressed={s.showEn} onClick={() => setState({ showEn: !s.showEn })}><Icon name="check" />{t('english')}</button>
         <button type="button" className="pill" aria-pressed={s.showFr} onClick={() => setState({ showFr: !s.showFr })}><Icon name="check" />{t('french')}</button>
       </>}
+      <button type="button" className="pill" aria-pressed={s.tajweed} onClick={() => setState({ tajweed: !s.tajweed })}><Icon name="check" />{t('tajweedColours')}</button>
+      {s.tajweed && <TajweedKey />}
     </div>
   )
 }
 
 /** The illuminated headpiece that opens a surah in a printed mushaf, then the basmala. */
-export function SurahHead({ q, surah }: { q: Quran; surah: Surah }) {
+export function SurahHead({ q, surah, tajweed }: { q: Quran; surah: Surah; tajweed: boolean }) {
   return (
     <header className="surah-head" lang="ar" dir="rtl">
       <h2 className="ornate">سُورَةُ {surah.ar}</h2>
-      {surah.id !== 1 && surah.id !== 9 && <p className="quran">{q.arabic[0]}</p>}
+      {surah.id !== 1 && surah.id !== 9 && <p className="quran"><VerseText text={q.arabic[0]} tajweed={tajweed} /></p>}
     </header>
   )
 }
 
-interface RowProps { q: Quran; i: number; playing: boolean; litFrom?: number; litTo?: number; marked: boolean; en: boolean; fr: boolean }
+interface RowProps { q: Quran; i: number; playing: boolean; litFrom?: number; litTo?: number; marked: boolean; en: boolean; fr: boolean; tajweed: boolean }
 
-const Row = memo(function Row({ q, i, playing, litFrom, litTo, marked, en, fr }: RowProps) {
+const Row = memo(function Row({ q, i, playing, litFrom, litTo, marked, en, fr, tajweed }: RowProps) {
   const { t } = useT()
   const ayah = q.ayahOf(i)
   return (
@@ -67,7 +70,7 @@ const Row = memo(function Row({ q, i, playing, litFrom, litTo, marked, en, fr }:
         <button type="button" className="icon-btn" title={t(marked ? 'removeBookmark' : 'addBookmark')} aria-label={`${t(marked ? 'removeBookmark' : 'addBookmark')} ${ayah}`} aria-pressed={marked} onClick={() => toggleBookmark(i)}><Icon name={marked ? 'bookmarked' : 'bookmark'} /></button>
       </div>
       <div className="verse-body">
-        <p className="quran" lang="ar" dir="rtl"><VerseText text={q.arabic[i]} ayah={ayah} litFrom={litFrom} litTo={litTo} /></p>
+        <p className="quran" lang="ar" dir="rtl"><VerseText text={q.arabic[i]} ayah={ayah} litFrom={litFrom} litTo={litTo} tajweed={tajweed} /></p>
         {en && <p className="tr" lang="en" dir="ltr">{q.en[i]}</p>}
         {fr && <p className="tr fr" lang="fr" dir="ltr">{q.fr[i]}</p>}
         {q.arabic[i].includes('۩') && <p className="sajda">{t('sajda')}</p>}
@@ -119,12 +122,12 @@ export function VerseReader({ q, surah, ayah }: { q: Quran; surah: Surah; ayah: 
         <p className="muted">{names.meaning(surah)} · {t(surah.type)} · {t('verses', { n: surah.count })}</p>
       </div>
       <ReaderTools q={q} mode="verses" at={() => { const { last } = getState(); return last >= from && last <= to ? last : from }} />
-      <SurahHead q={q} surah={surah} />
+      <SurahHead q={q} surah={surah} tajweed={s.tajweed} />
       <ol className="verses" ref={list}>
         {Array.from({ length: surah.count }, (_, k) => {
           const i = from + k
           const words = active === i ? p.words : null
-          return <Row key={i} q={q} i={i} playing={active === i} litFrom={words?.[0]} litTo={words?.[1]} marked={s.bookmarks.includes(i)} en={s.showEn} fr={s.showFr} />
+          return <Row key={i} q={q} i={i} playing={active === i} litFrom={words?.[0]} litTo={words?.[1]} marked={s.bookmarks.includes(i)} en={s.showEn} fr={s.showFr} tajweed={s.tajweed} />
         })}
       </ol>
       <div className="pager">
@@ -137,6 +140,7 @@ export function VerseReader({ q, surah, ayah }: { q: Quran; surah: Surah; ayah: 
 
 export function PageReader({ q, page }: { q: Quran; page: number }) {
   const p = usePlayer()
+  const { tajweed } = useStore()
   const { t, lang } = useT()
   const names = useNames()
   const [from, to] = q.pageRange(page)
@@ -188,14 +192,14 @@ export function PageReader({ q, page }: { q: Quran; page: number }) {
       <article className="mushaf" lang="ar" dir="rtl">
         {groups.map((g) => (
           <section key={g.surah.id}>
-            {q.ayahOf(g.verses[0]) === 1 && <SurahHead q={q} surah={g.surah} />}
+            {q.ayahOf(g.verses[0]) === 1 && <SurahHead q={q} surah={g.surah} tajweed={tajweed} />}
             <p className="quran">
               {g.verses.map((i) => {
                 const words = active === i ? p.words : null
                 return (
                   <span key={i} id={`v${i}`} role="button" tabIndex={0} className={active === i ? 'inline-verse playing' : 'inline-verse'}
                     onClick={() => playFrom(q, i)} onKeyDown={(e) => { if (e.key === 'Enter') playFrom(q, i) }}>
-                    <VerseText text={q.arabic[i]} ayah={q.ayahOf(i)} litFrom={words?.[0]} litTo={words?.[1]} />{' '}
+                    <VerseText text={q.arabic[i]} ayah={q.ayahOf(i)} litFrom={words?.[0]} litTo={words?.[1]} tajweed={tajweed} />{' '}
                   </span>
                 )
               })}

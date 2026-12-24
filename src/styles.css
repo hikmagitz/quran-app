@@ -2,6 +2,7 @@
   --bg: #ffffff; --surface: #ffffff; --sunk: #f3f5fa; --ink: #131d33; --soft: #545f78; --line: #dce2ee;
   --lapis: #1d4aa8; --lapis-ink: #ffffff; --wash: #e8eefb; --deep: #173b8c; --gold: #86600f; --lit: #ffe39a; --bad: #a8322a;
   --part: #a3bdec; --due: #d79a1e; --mark: #c02a1d;
+  --madd6: #8f0f3f; --madd45: #dc1f2e; --madd246: #b85c00; --ghunnah: #0b7a3b; --qalqalah: #0a6fc2; --silent: #828b9e;
   --ui: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --side: 224px;
   --star: polygon(100.0% 50.0%, 87.9% 65.7%, 85.4% 85.4%, 65.7% 87.9%, 50.0% 100.0%, 34.3% 87.9%, 14.6% 85.4%, 12.1% 65.7%, 0.0% 50.0%, 12.1% 34.3%, 14.6% 14.6%, 34.3% 12.1%, 50.0% 0.0%, 65.7% 12.1%, 85.4% 14.6%, 87.9% 34.3%);
@@ -10,12 +11,14 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
   --bg: #0b1120; --surface: #131c31; --sunk: #18233c; --ink: #e9eef8; --soft: #a0adc6; --line: #28344f;
   --lapis: #9dbcf8; --lapis-ink: #0b1120; --wash: #1a2949; --deep: #1a3575; --gold: #dfbd72; --lit: #6a5012; --bad: #f09a92;
-  --part: #44639b; --due: #dfbd72; --mark: #ff9c8a; color-scheme: dark;
+  --part: #44639b; --due: #dfbd72; --mark: #ff9c8a;
+  --madd6: #e08cff; --madd45: #ff7f73; --madd246: #f5b04c; --ghunnah: #5fd38a; --qalqalah: #62bbff; --silent: #8592ad; color-scheme: dark;
 } }
 :root[data-theme='dark'] {
   --bg: #0b1120; --surface: #131c31; --sunk: #18233c; --ink: #e9eef8; --soft: #a0adc6; --line: #28344f;
   --lapis: #9dbcf8; --lapis-ink: #0b1120; --wash: #1a2949; --deep: #1a3575; --gold: #dfbd72; --lit: #6a5012; --bad: #f09a92;
-  --part: #44639b; --due: #dfbd72; --mark: #ff9c8a; color-scheme: dark;
+  --part: #44639b; --due: #dfbd72; --mark: #ff9c8a;
+  --madd6: #e08cff; --madd45: #ff7f73; --madd246: #f5b04c; --ghunnah: #5fd38a; --qalqalah: #62bbff; --silent: #8592ad; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-block: 88px 180px; }
@@ -102,6 +105,19 @@ select:hover, input:hover { border-color: var(--lapis); }
 .w { border-radius: 6px; transition: background-color .12s; }
 .w.lit { background: var(--lit); box-shadow: 0 0 0 3px var(--lit); }
 .w.covered { color: transparent; background: linear-gradient(var(--line), var(--line)) 0 64% / 100% 5px no-repeat; user-select: none; }
+/* Tajweed colours, after the printed colour-coded mushafs */
+.tj { font-style: normal; color: var(--tj); }
+.madd6 { --tj: var(--madd6); }
+.madd45 { --tj: var(--madd45); }
+.madd246 { --tj: var(--madd246); }
+.ghunnah { --tj: var(--ghunnah); }
+.qalqalah { --tj: var(--qalqalah); }
+.silent { --tj: var(--silent); }
+.tj-key { flex-basis: 100%; display: grid; gap: 4px; }
+.tj-key ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.tj-key a { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); text-decoration: none; }
+.tj-key a:hover { text-decoration: underline; }
+.tj-key i { flex: none; width: 16px; height: 16px; border-radius: 5px; background: var(--tj); }
 .ayah-end { color: var(--gold); white-space: nowrap; }
 .tr { max-width: 68ch; }
 .tr.fr { color: var(--soft); }

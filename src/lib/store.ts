@@ -8,6 +8,8 @@ export interface State {
   theme: 'auto' | 'light' | 'dark'
   showEn: boolean
   showFr: boolean
+  /** Colours the letters that a tajweed rule changes. */
+  tajweed: boolean
   size: number
   font: 'amiri' | 'scheherazade'
   view: 'verses' | 'page'
@@ -27,7 +29,7 @@ export interface State {
 
 const KEY = 'quran-hifz-v1'
 const defaults: State = {
-  lang: 'en', theme: 'auto', showEn: true, showFr: true, size: 32, font: 'amiri', view: 'verses',
+  lang: 'en', theme: 'auto', showEn: true, showFr: true, tajweed: false, size: 32, font: 'amiri', view: 'verses',
   reciter: 'Husary_Muallim_128kbps', rate: 1, repeat: 1, echo: false,
   plan: null, passages: [], log: {}, bookmarks: [], last: 0,
   prayer: { place: null, method: 'auto', asr: 'standard' },
@@ -46,7 +48,7 @@ export function parseState(raw: unknown): State {
   const bool = (x: unknown) => typeof x === 'boolean'
   return {
     lang: pick('lang', oneOf('en', 'fr', 'ar')), theme: pick('theme', oneOf('auto', 'light', 'dark')),
-    showEn: pick('showEn', bool), showFr: pick('showFr', bool), size: pick('size', num(20, 60)),
+    showEn: pick('showEn', bool), showFr: pick('showFr', bool), tajweed: pick('tajweed', bool), size: pick('size', num(20, 60)),
     font: pick('font', oneOf('amiri', 'scheherazade')), view: pick('view', oneOf('verses', 'page')),
     reciter: pick('reciter', (x) => typeof x === 'string'), rate: pick('rate', num(0.5, 2)),
     repeat: pick('repeat', num(1, 100)), echo: pick('echo', bool),
