@@ -24,6 +24,13 @@ export function memorizedMap(total: number, passages: Passage[]) {
 export const memorizedPages = (q: Quran, known: Uint8Array) => known.reduce((n, k, i) => (k ? n + q.weights[i] : n), 0)
 export const roundPages = (n: number) => (n >= 10 ? Math.floor(n) : Math.floor(n * 10) / 10)
 
+/** How much of a range is memorized, from 0 to 1. */
+export function memorizedShare(known: Uint8Array, [from, to]: Range) {
+  let n = 0
+  for (let i = from; i <= to; i++) n += known[i]
+  return n / (to - from + 1)
+}
+
 export function surahOrder(order: Order, count = 114) {
   const all = Array.from({ length: count }, (_, i) => i + 1)
   return order === 'forward' ? all : [1, ...all.slice(1).reverse()]

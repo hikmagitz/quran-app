@@ -32,6 +32,15 @@ export class Quran {
   pageOf(i: number) { return lastAtOrBefore(this.mushaf.pages, i) + 1 }
   juzOf(i: number) { return lastAtOrBefore(this.mushaf.juz, i) + 1 }
   pageRange(p: number): [number, number] { return [this.mushaf.pages[p - 1], (this.mushaf.pages[p] ?? this.arabic.length) - 1] }
+  /** The part of each mushaf page that a surah fills, in order. */
+  surahPages(id: number): { page: number; range: [number, number] }[] {
+    const [start, end] = this.surahRange(id)
+    const first = this.pageOf(start)
+    return Array.from({ length: this.pageOf(end) - first + 1 }, (_, k) => {
+      const [from, to] = this.pageRange(first + k)
+      return { page: first + k, range: [Math.max(from, start), Math.min(to, end)] }
+    })
+  }
   weight(from: number, to: number) { let w = 0; for (let i = from; i <= to; i++) w += this.weights[i]; return w }
 }
 

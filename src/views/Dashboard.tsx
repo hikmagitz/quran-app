@@ -1,36 +1,32 @@
 import { useState } from 'react'
 import { AccountCard } from '../components/AccountCard'
 import { FriendsCard } from '../components/FriendsCard'
+import { Icon } from '../components/Icon'
+import { useMarking } from '../components/Marking'
 import { accountsAvailable } from '../lib/account'
-import { addKnown, dayKey, forget, memorizedMap, memorizedPages, roundPages, streak, type Passage } from '../lib/hifz'
+import { dayKey, memorizedMap, memorizedPages, memorizedShare, roundPages, streak } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
 import { PAGES, type Quran, type Surah } from '../lib/quran'
-import { setState, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
 
 export function Dashboard({ q }: { q: Quran }) {
   const s = useStore()
   const { t } = useT()
   const names = useNames()
-  const [undo, setUndo] = useState<{ text: string; passages: Passage[] } | null>(null)
+  const { mark, toast } = useMarking(q)
+  const [open, setOpen] = useState(0)
   const today = dayKey()
   const known = memorizedMap(q.arabic.length, s.passages)
   const due = memorizedMap(q.arabic.length, s.passages.filter((p) => p.due <= today))
 
-  const share = (from: number, to: number) => { let n = 0; for (let i = from; i <= to; i++) n += known[i]; return n / (to - from + 1) }
   const pageState = (p: number) => {
     const [from, to] = q.pageRange(p)
-    const done = share(from, to)
+    const done = memorizedShare(known, [from, to])
     const isDue = due.subarray(from, to + 1).includes(1)
     return isDue ? 'lDue' : done === 1 ? 'lDone' : done > 0 ? 'lPart' : 'lNone'
   }
-  const complete = q.surahs.filter((x) => share(...q.surahRange(x.id)) === 1).length
-
-  const change = (x: Surah, add: boolean) => {
-    setUndo({ text: t(add ? 'marked' : 'removed', { s: names.surah(x) }), passages: s.passages })
-    const range = q.surahRange(x.id)
-    setState({ passages: add ? addKnown(q, s.passages, range, today) : forget(s.passages, range) })
-  }
+  const complete = q.surahs.filter((x) => memorizedShare(known, q.surahRange(x.id)) === 1).length
 
   return (
     <div className="wide">
@@ -64,19 +60,47 @@ export function Dashboard({ q }: { q: Quran }) {
 
       <h2>{t('surahs')}</h2>
       <ul className="surah-progress">{q.surahs.map((x) => {
-        const done = share(...q.surahRange(x.id))
+        const range = q.surahRange(x.id)
+        const done = memorizedShare(known, range)
+        const pages = q.surahPages(x.id)
         return (
           <li key={x.id}>
             <span className="num">{x.id}</span>
-            <a href={`#/read/${x.id}`}><strong>{names.surah(x)}</strong></a>
+            <span className="surah-name">
+              <a href={`#/read/${x.id}`}><strong>{names.surah(x)}</strong></a>
+              {pages.length > 1 && <button type="button" className="link pages-toggle" aria-expanded={open === x.id} aria-label={`${t('surahPages', { n: pages.length })}: ${names.surah(x)}`} onClick={() => setOpen(open === x.id ? 0 : x.id)}>{t('surahPages', { n: pages.length })}<Icon name="end" /></button>}
+            </span>
             {done > 0 && <span className="bar"><i style={{ inlineSize: `${done * 100}%` }} /></span>}
             <span className="muted pct">{done === 1 ? '100%' : done > 0 ? `${Math.max(1, Math.floor(done * 100))}%` : ''}</span>
-            {done > 0 && <button type="button" className="link" aria-label={`${t('unlearn')}: ${names.surah(x)}`} onClick={() => change(x, false)}>{t('unlearn')}</button>}
-            {done < 1 && <button type="button" className="link" aria-label={`${t('knowIt')}: ${names.surah(x)}`} onClick={() => change(x, true)}>{t('knowIt')}</button>}
+            {done > 0 && <button type="button" className="link" aria-label={`${t('unlearn')}: ${names.surah(x)}`} onClick={() => mark(range, names.surah(x), false)}>{t('unlearn')}</button>}
+            {done < 1 && <button type="button" className="link" aria-label={`${t('knowIt')}: ${names.surah(x)}`} onClick={() => mark(range, names.surah(x), true)}>{t('knowIt')}</button>}
+            {open === x.id && <SurahPages q={q} surah={x} known={known} mark={mark} />}
           </li>
         )
       })}</ul>
-      {undo && <div className="toast" role="status">{undo.text}<button type="button" className="link" onClick={() => { setState({ passages: undo.passages }); setUndo(null) }}>{t('undo')}</button></div>}
+      {toast}
+    </div>
+  )
+}
+
+/** Every page of a surah as a switch, for someone who knows only part of it. */
+function SurahPages({ q, surah, known, mark }: { q: Quran; surah: Surah; known: Uint8Array; mark: ReturnType<typeof useMarking>['mark'] }) {
+  const { t } = useT()
+  const names = useNames()
+  const [start, end] = q.surahRange(surah.id)
+  const pages = q.surahPages(surah.id)
+  const shared = q.pageRange(pages[0].page)[0] < start || q.pageRange(pages[pages.length - 1].page)[1] > end
+  return (
+    <div className="surah-pages">
+      <p className="muted">{t('pickPages')}{shared && ` ${t('pickShared')}`}</p>
+      <div>{pages.map(({ page, range }) => {
+        const done = memorizedShare(known, range)
+        const label = t('page', { n: page })
+        return (
+          <button key={page} type="button" className={done > 0 && done < 1 ? 'part' : undefined} aria-pressed={done === 1 ? true : done > 0 ? 'mixed' : false}
+            aria-label={label} title={label} onClick={() => mark(range, `${names.surah(surah)} · ${label}`, done < 1)}>{page}</button>
+        )
+      })}</div>
     </div>
   )
 }
