@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each person can reach only their own progress. Everything else is closed.
+    // Each person can reach only their own progress.
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
@@ -9,6 +9,61 @@ service cloud.firestore {
         && request.resource.data.data is string
         && request.resource.data.data.size() < 500000
         && request.resource.data.updatedAt == request.time;
+    }
+
+    // Friends. Everything below exists only for people who turned Friends on. Emails are never stored here.
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function validName(name) { return name is string && name.size() > 0 && name.size() <= 40; }
+    function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
+    // What friends see: read only by its owner and by people whose friendship was accepted.
+    match /profiles/{uid} {
+      allow read: if signedIn() && (me() == uid
+        || get(/databases/$(database)/documents/friendships/$(pair(me(), uid))).data.accepted == true);
+      allow delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid && validProfile(request.resource.data);
+    }
+    function validProfile(d) {
+      return d.keys().hasOnly(['name', 'code', 'pages', 'surahs', 'streak', 'last', 'updatedAt'])
+        && validName(d.name) && d.code is string && d.code.size() == 8
+        && d.pages is number && d.pages >= 0 && d.pages <= 604
+        && d.surahs is int && d.surahs >= 0 && d.surahs <= 114
+        && d.streak is int && d.streak >= 0
+        && d.last is string && d.last.size() <= 10
+        && d.updatedAt == request.time;
+    }
+
+    // Finds the person behind a code. Codes can be looked up one at a time, never listed.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && validCode(code, request.resource.data);
+      allow update: if signedIn() && resource.data.uid == me() && validCode(code, request.resource.data);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+    function validCode(code, d) {
+      return code.matches('^[A-Z2-9]{8}$') && d.keys().hasOnly(['uid', 'name']) && d.uid == me() && validName(d.name);
+    }
+
+    // One document per pair of people, named after both ids in order.
+    match /friendships/{id} {
+      allow read, delete: if signedIn() && me() in resource.data.users;
+      // Only someone who was given the other person's current code can ask, and only under their own shared name.
+      allow create: if signedIn() && validRequest(id, request.resource.data);
+      // Only the person who was asked can accept, and nothing else can change.
+      allow update: if signedIn() && me() in resource.data.users && me() != resource.data.from
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted'])
+        && request.resource.data.accepted == true;
+    }
+    function validRequest(id, d) {
+      let to = get(/databases/$(database)/documents/codes/$(d.code)).data;
+      return d.keys().hasOnly(['users', 'from', 'fromName', 'toName', 'code', 'accepted', 'createdAt'])
+        && d.from == me() && to.uid != me()
+        && id == pair(me(), to.uid)
+        && d.users == (me() < to.uid ? [me(), to.uid] : [to.uid, me()])
+        && d.fromName == get(/databases/$(database)/documents/profiles/$(me())).data.name
+        && d.toName == to.name
+        && d.accepted == false && d.createdAt == request.time;
     }
   }
 }

@@ -3,13 +3,12 @@ import { Choice } from '../components/Choice'
 import { PlanForm } from '../components/PlanForm'
 import { TajweedKey } from '../components/TajweedKey'
 import { VerseText } from '../components/Verse'
-import { dayKey, memorizedMap } from '../lib/hifz'
+import { dayKey, memorizedMap, memorizedPages } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
 import { player } from '../lib/player'
 import { RECITERS, type Quran } from '../lib/quran'
 import { getState, parseState, setState, useStore } from '../lib/store'
-import { memorizedPages } from './Today'
 
 export function Settings({ q }: { q: Quran }) {
   const s = useStore()

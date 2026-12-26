@@ -21,6 +21,9 @@ export function memorizedMap(total: number, passages: Passage[]) {
   return map
 }
 
+export const memorizedPages = (q: Quran, known: Uint8Array) => known.reduce((n, k, i) => (k ? n + q.weights[i] : n), 0)
+export const roundPages = (n: number) => (n >= 10 ? Math.floor(n) : Math.floor(n * 10) / 10)
+
 export function surahOrder(order: Order, count = 114) {
   const all = Array.from({ length: count }, (_, i) => i + 1)
   return order === 'forward' ? all : [1, ...all.slice(1).reverse()]

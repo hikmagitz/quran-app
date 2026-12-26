@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Choice } from '../components/Choice'
 import { Icon } from '../components/Icon'
 import { deleteAccount, openAccounts, resetPassword, signInEmail, signInGoogle, signOutSafely, sync, useAccount } from '../lib/account'
+import { takeInvite } from '../lib/friends'
 import { useT, type Key } from '../lib/i18n'
 
 const ERRORS: Record<string, Key> = {
@@ -31,6 +32,8 @@ export function Account() {
   const [note, setNote] = useState<{ key: Key; bad: boolean } | null>(null)
   const [deleting, setDeleting] = useState(false)
   useEffect(() => { void openAccounts() }, [])
+  // Someone who came from a friend's invitation goes back to it.
+  useEffect(() => { const code = a.status === 'in' && takeInvite(); if (code) location.hash = `#/friends/${code}` }, [a.status])
 
   const attempt = async (work: () => Promise<Key | void>) => {
     setBusy(true); setNote(null)

@@ -41,6 +41,15 @@ Accounts use Firebase Authentication and Cloud Firestore, both within the free S
 While that file holds `null`, accounts are hidden from the Dashboard. To develop against local emulators, run
 `npx firebase-tools emulators:start --project demo-quran` and `VITE_FIREBASE_EMULATOR=1 npm run dev`.
 
+## Friends
+
+People with an account can turn on Friends, choose a name and share a code or link. The other person sends a request, and once
+it is accepted both see each other's name, pages, complete surahs, streak and last day of practice, never an email or the verses.
+
+`profiles` holds what friends see, `codes` finds the person behind a code, and `friendships` has one document per pair.
+`firestore.rules` enforces who can read and change each of them. Publish the rules in the Firebase console **before** a version of
+the app that needs them. `src/lib/friend-data.ts` works out what is shared and `src/lib/friends.ts` keeps it up to date.
+
 ## Prayer times
 
 The Prayer tab calculates times in the browser with [adhan](https://github.com/batoulapps/adhan-js), so it needs no

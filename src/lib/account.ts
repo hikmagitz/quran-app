@@ -22,7 +22,8 @@ export const accountsAvailable = !!firebaseConfig
 let account: Account = { status: 'off', email: '', password: false, sync: 'saved' }
 const listeners = new Set<() => void>()
 const set = (p: Partial<Account>) => { account = { ...account, ...p }; listeners.forEach((l) => l()) }
-export const useAccount = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l) } }, () => account)
+const watch = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+export const useAccount = () => useSyncExternalStore(watch, () => account)
 
 let cloud: typeof Cloud | null = null
 let user: Cloud.User | null = null
@@ -36,6 +37,13 @@ function readBase(): Base | null {
   } catch { return null }
 }
 const writeBase = (b: Base | null) => { if (b) localStorage.setItem(KEY, JSON.stringify(b)); else localStorage.removeItem(KEY) }
+
+/** The signed-in person, for the friends feature. */
+export const session = () => (cloud && user ? { cloud, uid: user.uid } : null)
+let saved: () => void = () => {}
+/** Calls `changed` when someone signs in or out, and `onSaved` each time this device and the account agree. */
+export function followAccount(changed: () => void, onSaved: () => void) { watch(changed); saved = onSaved }
+
 const mine = () => pickProgress(getState())
 
 export async function openAccounts() {
@@ -78,6 +86,7 @@ async function run() {
     writeBase({ uid: u.uid, progress: agreed })
     if (canonical(now) !== canonical(mine())) setState(now)
     set({ sync: 'saved' })
+    saved()
     schedule()
     return true
   } catch (e) {

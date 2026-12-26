@@ -1,14 +1,11 @@
 import { Icon } from '../components/Icon'
 import { PlanForm } from '../components/PlanForm'
-import { addDays, dayKey, duePassages, memorizedMap, nextLesson, streak } from '../lib/hifz'
+import { addDays, dayKey, duePassages, memorizedMap, memorizedPages, nextLesson, roundPages, streak } from '../lib/hifz'
 import { formatDay, formatHijri, useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
 import { TOTAL, type Quran } from '../lib/quran'
 import { setState, useStore } from '../lib/store'
 import { useState } from 'react'
-
-export const memorizedPages = (q: Quran, known: Uint8Array) => known.reduce((n, k, i) => (k ? n + q.weights[i] : n), 0)
-export const roundPages = (n: number) => (n >= 10 ? Math.floor(n) : Math.floor(n * 10) / 10)
 
 export function Today({ q }: { q: Quran }) {
   const s = useStore()

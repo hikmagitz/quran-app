@@ -2,12 +2,14 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Icon, type IconName } from './components/Icon'
 import { PlayerBar } from './components/PlayerBar'
 import { accountsAvailable } from './lib/account'
+import { initFriends } from './lib/friends'
 import { useT, type Key } from './lib/i18n'
 import { player } from './lib/player'
 import { loadQuran, PAGES, TOTAL, type Quran } from './lib/quran'
 import { useStore } from './lib/store'
 import { Account } from './views/Account'
 import { Dashboard } from './views/Dashboard'
+import { Friends } from './views/Friends'
 import { Index } from './views/Index'
 import { Prayer } from './views/Prayer'
 import { PageReader, VerseReader } from './views/Reader'
@@ -27,7 +29,7 @@ const NAV: { href: string; key: Key; icon: IconName; match: string[]; wide?: boo
   // On phones the bar has no room for this one: it is reached from the Quran tab.
   { href: '#/tajweed', key: 'tajweed', icon: 'sound', match: ['tajweed'], wide: true },
   { href: '#/prayer', key: 'prayer', icon: 'mosque', match: ['prayer'] },
-  { href: '#/dashboard', key: 'dashboard', icon: 'grid', match: ['dashboard', 'progress', 'account'] },
+  { href: '#/dashboard', key: 'dashboard', icon: 'grid', match: ['dashboard', 'progress', 'account', 'friends'] },
   { href: '#/settings', key: 'settings', icon: 'sliders', match: ['settings'] },
 ]
 
@@ -38,7 +40,7 @@ export function App() {
   const [failed, setFailed] = useState(false)
   const [view = '', a = '', b = ''] = useHash().replace(/^#\/?/, '').split('/')
 
-  useEffect(() => { loadQuran().then((x) => { player.init(x); setQ(x) }, () => setFailed(true)) }, [])
+  useEffect(() => { loadQuran().then((x) => { player.init(x); initFriends(x); setQ(x) }, () => setFailed(true)) }, [])
   useEffect(() => {
     const root = document.documentElement
     root.lang = lang
@@ -53,6 +55,7 @@ export function App() {
     if (view === 'prayer') return <Prayer />
     if (failed) return <div className="empty"><p>{t('loadError')}</p><button type="button" className="btn primary" onClick={() => location.reload()}>{t('reload')}</button></div>
     if (view === 'account' && accountsAvailable) return <Account />
+    if (view === 'friends' && accountsAvailable) return <Friends key={a} invite={a} />
     if (!q) return <p className="empty" role="status">{t('loading')}</p>
     const int = (x: string, min: number, max: number) => (/^\d+$/.test(x) && +x >= min && +x <= max ? +x : null)
     if (view === 'quran') return <Index q={q} tab={a} />

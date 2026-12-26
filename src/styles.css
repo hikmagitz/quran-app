@@ -95,7 +95,7 @@ input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; accent-
 .settings .check input:checked { background: var(--lapis); }
 .settings .check input:checked::before { inset-inline-start: 21px; }
 input[type='range'] { accent-color: var(--lapis); flex: 1; }
-select, input[type='search'], input[type='email'], input[type='password'] { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 100%; }
+select, input[type='search'], input[type='text'], input[type='email'], input[type='password'] { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 100%; }
 
 select:hover, input:hover { border-color: var(--lapis); }
 
@@ -405,3 +405,16 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
   .surah-progress .bar { width: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Friends */
+.friends section { display: grid; gap: 12px; padding-block-start: 24px; border-block-start: 1px solid var(--line); }
+.friends form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.friends label { display: grid; gap: 4px; flex: 1 1 240px; font-weight: 500; }
+.friends form .btn { min-height: 46px; }
+.friend-code { font-size: 28px; font-weight: 600; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.friend-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 14px; }
+.friend-list li + li { border-block-start: 1px solid var(--line); }
+.friend-list .who { flex: 1 1 260px; }
+.friend-list .avatar { width: 48px; height: 48px; font-size: 18px; }
+.friend-list ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.friend-list ul li { padding: 0; border: 0; }
