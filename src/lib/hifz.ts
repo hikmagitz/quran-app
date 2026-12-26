@@ -21,6 +21,13 @@ export function memorizedMap(total: number, passages: Passage[]) {
   return map
 }
 
+/** How much of a range is memorized, from 0 to 1. */
+export function memorizedShare(known: Uint8Array, [from, to]: Range) {
+  let n = 0
+  for (let i = from; i <= to; i++) n += known[i]
+  return n / (to - from + 1)
+}
+
 export function surahOrder(order: Order, count = 114) {
   const all = Array.from({ length: count }, (_, i) => i + 1)
   return order === 'forward' ? all : [1, ...all.slice(1).reverse()]

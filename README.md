@@ -23,7 +23,8 @@ listening needs an internet connection.
 2. **Revision.** A learned passage comes back after 1, 3, 7, 14, 21 and then every 30 days.
    "Good" moves it one step on, "Perfect" two, "Hesitated" keeps it in place and "Forgot"
    restarts it at one day.
-3. **Known surahs.** Mark what you already know in Dashboard, so it enters revision instead of lessons.
+3. **Known surahs and pages.** Mark what you already know, so it enters revision instead of lessons: a surah or
+   some of its pages in Dashboard, or any page under its text in mushaf page view.
 
 Without an account, progress is kept in the browser (localStorage). Settings > Backup saves or moves it.
 

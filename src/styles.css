@@ -311,13 +311,25 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
 .cell.lDone { background: var(--lapis); }
 .cell.lDue { background: var(--due); }
 .surah-progress { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); column-gap: 40px; }
-.surah-progress li { display: flex; align-items: center; gap: 10px; border-block-end: 1px solid var(--line); min-height: 54px; }
-.surah-progress a { flex: 1; color: var(--ink); text-decoration: none; }
+.surah-progress li { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 10px; border-block-end: 1px solid var(--line); min-height: 54px; }
+.surah-name { flex: 1; min-width: 0; min-height: 54px; padding-block: 6px; display: grid; align-content: center; justify-items: start; }
+.surah-progress a { display: block; color: var(--ink); text-decoration: none; }
 .surah-progress a:hover { text-decoration: underline; }
 .surah-progress .bar { width: 72px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .surah-progress .bar i { display: block; height: 100%; background: var(--lapis); }
 .surah-progress .pct { min-width: 42px; text-align: end; font-variant-numeric: tabular-nums; }
 .surah-progress .num { width: 28px; }
+.pages-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 4px 0; font-size: 14px; white-space: nowrap; }
+.pages-toggle .icon { width: 14px; height: 14px; rotate: 90deg; transition: rotate .15s; }
+.pages-toggle[aria-expanded='true'] .icon { rotate: -90deg; }
+.surah-pages { flex-basis: 100%; display: grid; gap: 10px; padding-block-end: 16px; }
+.surah-pages > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.surah-pages button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font-variant-numeric: tabular-nums; }
+.surah-pages button:hover { border-color: var(--lapis); }
+.surah-pages button.part { background: var(--part); }
+.surah-pages button[aria-pressed='true'] { background: var(--lapis); border-color: var(--lapis); color: var(--lapis-ink); }
+.page-mark { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
+.page-mark .known { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--lapis); }
 .toast { position: fixed; inset-block-end: calc(var(--player, 0px) + 24px); inset-inline: 16px; margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); padding: 8px 18px; border-radius: 10px; background: var(--surface); border: 1px solid var(--lapis); display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 24px rgb(0 0 0 / .15); z-index: 5; }
 
 /* Settings */
@@ -402,6 +414,6 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
   .stats dd { font-size: 30px; }
   .stats dt { font-size: 14px; }
   .settings section { grid-template-columns: minmax(0, 1fr); }
-  .surah-progress .bar { width: 40px; }
+  .surah-progress .bar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

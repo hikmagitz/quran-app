@@ -1,8 +1,10 @@
 import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { Choice } from '../components/Choice'
 import { Icon } from '../components/Icon'
+import { useMarking } from '../components/Marking'
 import { TajweedKey } from '../components/TajweedKey'
 import { VerseText } from '../components/Verse'
+import { memorizedMap, memorizedShare } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
 import { player, usePlayer } from '../lib/player'
@@ -140,7 +142,8 @@ export function VerseReader({ q, surah, ayah }: { q: Quran; surah: Surah; ayah: 
 
 export function PageReader({ q, page }: { q: Quran; page: number }) {
   const p = usePlayer()
-  const { tajweed } = useStore()
+  const { tajweed, passages } = useStore()
+  const { mark, toast } = useMarking(q)
   const { t, lang } = useT()
   const names = useNames()
   const [from, to] = q.pageRange(page)
@@ -166,6 +169,7 @@ export function PageReader({ q, page }: { q: Quran; page: number }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [page])
 
+  const done = memorizedShare(memorizedMap(q.arabic.length, passages), [from, to])
   const groups: { surah: Surah; verses: number[] }[] = []
   for (let i = from; i <= to; i++) {
     const surah = q.surahOf(i)
@@ -208,10 +212,16 @@ export function PageReader({ q, page }: { q: Quran; page: number }) {
         ))}
       </article>
       <p className="muted center">{t('tapToHear')}</p>
+      <div className="page-mark">
+        {done > 0 && <span className={done === 1 ? 'known' : 'muted'}>{done === 1 && <Icon name="check" />}{t(done === 1 ? 'lDone' : 'lPart')}</span>}
+        {done < 1 && <button type="button" className="btn" onClick={() => mark([from, to], t('page', { n: page }), true)}><Icon name="check" />{t('markPage')}</button>}
+        {done > 0 && <button type="button" className="link" aria-label={`${t('unlearn')}: ${t('page', { n: page })}`} onClick={() => mark([from, to], t('page', { n: page }), false)}>{t('unlearn')}</button>}
+      </div>
       <div className="pager" dir="rtl">
         {page > 1 ? <a className="btn" href={`#/page/${page - 1}`}><Icon name="start" />{t('prevPage')}</a> : <span />}
         {page < PAGES && <a className="btn" href={`#/page/${page + 1}`}>{t('nextPage')}<Icon name="end" /></a>}
       </div>
+      {toast}
     </div>
   )
 }

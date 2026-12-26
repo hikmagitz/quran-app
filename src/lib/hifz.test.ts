@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { addDays, addKnown, duePassages, forget, INTERVALS, learn, memorizedMap, nextLesson, review, streak, type Passage } from './hifz'
+import { addDays, addKnown, duePassages, forget, INTERVALS, learn, memorizedMap, memorizedShare, nextLesson, review, streak, type Passage } from './hifz'
 import { isWord, Quran } from './quran'
 import { parseState } from './store'
 
@@ -80,6 +80,18 @@ describe('revision', () => {
     const passages = addKnown(q, learn([], [from, from + 3], day), [from, to], day)
     expect(passages.reduce((n, p) => n + p.to - p.from + 1, 0)).toBe(83)
     for (const p of passages.slice(1)) expect(q.pageOf(p.from)).toBe(q.pageOf(p.to))
+  })
+  it('marks one page, and only a surah\'s own verses on a shared page', () => {
+    const page = addKnown(q, [], q.pageRange(604), day)
+    expect(page.map((p) => [p.from, p.to])).toEqual([[q.index(112, 1), q.index(114, 6)]])
+    expect(memorizedShare(memorizedMap(6236, page), q.surahRange(114))).toBe(1)
+
+    for (const s of q.surahs) {
+      const parts = q.surahPages(s.id)
+      expect(parts[0].range[0]).toBe(q.surahRange(s.id)[0])
+      expect(parts[parts.length - 1].range[1]).toBe(q.surahRange(s.id)[1])
+      for (const { page, range } of parts) { expect(q.pageOf(range[0])).toBe(page); expect(q.pageOf(range[1])).toBe(page) }
+    }
   })
   it('counts a streak that is still open today', () => {
     expect(streak(['2026-01-28', '2026-01-29'], day)).toBe(2)
