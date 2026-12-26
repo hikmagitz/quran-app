@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { AccountCard } from '../components/AccountCard'
+import { accountsAvailable } from '../lib/account'
 import { addKnown, dayKey, forget, memorizedMap, streak, type Passage } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
@@ -6,7 +8,7 @@ import { PAGES, type Quran, type Surah } from '../lib/quran'
 import { setState, useStore } from '../lib/store'
 import { memorizedPages, roundPages } from './Today'
 
-export function Progress({ q }: { q: Quran }) {
+export function Dashboard({ q }: { q: Quran }) {
   const s = useStore()
   const { t } = useT()
   const names = useNames()
@@ -32,7 +34,8 @@ export function Progress({ q }: { q: Quran }) {
 
   return (
     <div className="wide">
-      <h1>{t('progress')}</h1>
+      <h1>{t('dashboard')}</h1>
+      {accountsAvailable && <AccountCard />}
       <dl className="stats">
         <div><dt>{t('statPages')}</dt><dd>{roundPages(memorizedPages(q, known))}</dd></div>
         <div><dt>{t('statSurahs')}</dt><dd>{complete}</dd></div>

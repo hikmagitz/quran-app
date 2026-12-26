@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Choice } from '../components/Choice'
+import { Icon } from '../components/Icon'
 import { deleteAccount, openAccounts, resetPassword, signInEmail, signInGoogle, signOutSafely, sync, useAccount } from '../lib/account'
 import { useT, type Key } from '../lib/i18n'
 
@@ -50,7 +51,10 @@ export function Account() {
 
   if (a.status === 'in') return (
     <div className="narrow settings account">
-      <h1>{t('account')}</h1>
+      <header className="study-head">
+        <a className="icon-btn" href="#/dashboard" title={t('dashboard')} aria-label={t('dashboard')}><Icon name="start" /></a>
+        <h1>{t('account')}</h1>
+      </header>
       <div className="who">
         <span className="avatar" aria-hidden="true">{a.email?.[0]?.toUpperCase()}</span>
         <p>{t('signedInAs')} <strong><bdi>{a.email}</bdi></strong></p>
@@ -82,7 +86,10 @@ export function Account() {
 
   return (
     <div className="narrow account">
-      <h1>{t('accountTitle')}</h1>
+      <header className="study-head">
+        <a className="icon-btn" href="#/dashboard" title={t('dashboard')} aria-label={t('dashboard')}><Icon name="start" /></a>
+        <h1>{t('accountTitle')}</h1>
+      </header>
       <p className="lead">{t('accountIntro')}</p>
       <button type="button" className="btn google" disabled={busy} onClick={() => void attempt(signInGoogle)}><GoogleMark />{t('google')}</button>
       <p className="or">{t('orEmail')}</p>

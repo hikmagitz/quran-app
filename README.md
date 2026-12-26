@@ -23,7 +23,7 @@ listening needs an internet connection.
 2. **Revision.** A learned passage comes back after 1, 3, 7, 14, 21 and then every 30 days.
    "Good" moves it one step on, "Perfect" two, "Hesitated" keeps it in place and "Forgot"
    restarts it at one day.
-3. **Known surahs.** Mark what you already know in Progress, so it enters revision instead of lessons.
+3. **Known surahs.** Mark what you already know in Dashboard, so it enters revision instead of lessons.
 
 Without an account, progress is kept in the browser (localStorage). Settings > Backup saves or moves it.
 
@@ -38,7 +38,7 @@ Accounts use Firebase Authentication and Cloud Firestore, both within the free S
 3. Create a Firestore database in production mode and publish the contents of `firestore.rules`.
 4. Copy the web app's settings into `src/lib/firebase-config.ts`. They are not secret.
 
-While that file holds `null`, the Account page is hidden. To develop against local emulators, run
+While that file holds `null`, accounts are hidden from the Dashboard. To develop against local emulators, run
 `npx firebase-tools emulators:start --project demo-quran` and `VITE_FIREBASE_EMULATOR=1 npm run dev`.
 
 ## Prayer times

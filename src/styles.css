@@ -331,6 +331,8 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
 /* Account */
 .account { max-width: 480px; }
 .account.settings { max-width: 720px; }
+.me { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 16px; background: var(--wash); }
+.me .who { flex: 1 1 260px; }
 .who { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 16px; align-items: center; overflow-wrap: anywhere; }
 .avatar { grid-row: 1 / 3; display: grid; place-items: center; width: 56px; height: 56px; clip-path: var(--star); background: var(--lapis); color: var(--lapis-ink); font-size: 22px; font-weight: 600; }
 .account-form { display: grid; gap: 14px; justify-items: start; width: 100%; }

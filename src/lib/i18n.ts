@@ -7,6 +7,7 @@ export type Lang = 'en' | 'fr' | 'ar'
 const T = {
   today: ['Today', "Aujourd'hui", 'اليوم'],
   quran: ['Quran', 'Coran', 'القرآن'],
+  dashboard: ['Dashboard', 'Suivi', 'المتابعة'],
   progress: ['Progress', 'Progrès', 'التقدم'],
   settings: ['Settings', 'Réglages', 'الإعدادات'],
   loading: ['Opening the Quran…', 'Ouverture du Coran…', 'جارٍ فتح المصحف…'],
@@ -27,7 +28,7 @@ const T = {
   pages_2: ['2 pages', '2 pages', 'صفحتان'],
   finishBy: ['At this pace you finish the Quran around {date}.', 'À ce rythme, vous terminez le Coran vers {date}.', 'بهذا المعدل تختم الحفظ قرابة {date}.'],
   startPlan: ['Start', 'Commencer', 'ابدأ'],
-  alreadyKnow: ['Already know some surahs? Mark them in Progress.', 'Vous connaissez déjà des sourates ? Indiquez-les dans Progrès.', 'تحفظ سورًا من قبل؟ علّمها في صفحة التقدم.'],
+  alreadyKnow: ['Already know some surahs? Mark them in Dashboard.', 'Vous connaissez déjà des sourates ? Indiquez-les dans Suivi.', 'تحفظ سورًا من قبل؟ علّمها في صفحة المتابعة.'],
   // today
   newLesson: ['New lesson', 'Nouvelle leçon', 'الحفظ الجديد'],
   learnThis: ['Learn', 'Apprendre', 'احفظ'],
@@ -162,6 +163,9 @@ const T = {
   marked: ['{s} marked as memorized. Revisions are spread over two weeks.', '{s} marquée comme mémorisée. Les révisions sont réparties sur deux semaines.', 'عُلّمت {s} محفوظة، ووُزعت مراجعتها على أسبوعين.'],
   removed: ['{s} removed from your memorization.', '{s} retirée de votre mémorisation.', 'أزيلت {s} من محفوظاتك.'],
   // account
+  manageAccount: ['Manage account', 'Gérer le compte', 'إدارة الحساب'],
+  signInOrCreate: ['Sign in or create account', 'Se connecter ou créer un compte', 'سجّل الدخول أو أنشئ حسابًا'],
+  noAccountYet: ['Your progress is on this device only for now.', "Vos progrès sont pour l'instant sur cet appareil seulement.", 'تقدمك محفوظ على هذا الجهاز فقط حاليًا.'],
   account: ['Account', 'Compte', 'الحساب'],
   accountLoading: ['Opening your account…', 'Ouverture de votre compte…', 'جارٍ فتح حسابك…'],
   accountTitle: ['Keep your progress on every device', 'Gardez vos progrès sur tous vos appareils', 'احتفظ بتقدمك على كل أجهزتك'],

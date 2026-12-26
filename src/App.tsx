@@ -7,9 +7,9 @@ import { player } from './lib/player'
 import { loadQuran, PAGES, TOTAL, type Quran } from './lib/quran'
 import { useStore } from './lib/store'
 import { Account } from './views/Account'
+import { Dashboard } from './views/Dashboard'
 import { Index } from './views/Index'
 import { Prayer } from './views/Prayer'
-import { Progress } from './views/Progress'
 import { PageReader, VerseReader } from './views/Reader'
 import { Settings } from './views/Settings'
 import { Study } from './views/Study'
@@ -27,8 +27,7 @@ const NAV: { href: string; key: Key; icon: IconName; match: string[]; wide?: boo
   // On phones the bar has no room for this one: it is reached from the Quran tab.
   { href: '#/tajweed', key: 'tajweed', icon: 'sound', match: ['tajweed'], wide: true },
   { href: '#/prayer', key: 'prayer', icon: 'mosque', match: ['prayer'] },
-  { href: '#/progress', key: 'progress', icon: 'grid', match: ['progress'] },
-  ...(accountsAvailable ? [{ href: '#/account', key: 'account' as const, icon: 'user' as const, match: ['account'] }] : []),
+  { href: '#/dashboard', key: 'dashboard', icon: 'grid', match: ['dashboard', 'progress', 'account'] },
   { href: '#/settings', key: 'settings', icon: 'sliders', match: ['settings'] },
 ]
 
@@ -67,7 +66,8 @@ export function App() {
       const from = int(a, 0, TOTAL - 1), to = int(b, 0, TOTAL - 1)
       if (from !== null && to !== null && from <= to && q.surahOf(from) === q.surahOf(to)) return <Study key={`${view}${a}-${b}`} q={q} from={from} to={to} mode={view} />
     }
-    if (view === 'progress') return <Progress q={q} />
+    // Links saved before the Dashboard existed point to #/progress.
+    if (view === 'dashboard' || view === 'progress') return <Dashboard q={q} />
     if (view === 'settings') return <Settings q={q} />
     return <Today q={q} />
   }

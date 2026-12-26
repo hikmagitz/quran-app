@@ -37,7 +37,7 @@ export function Today({ q }: { q: Quran }) {
         <p>{t('planIntro')}</p>
       </header>
       <PlanForm plan={null} donePages={pages} submit={t('startPlan')} onSave={(plan) => setState({ plan })} />
-      <p className="muted"><a href="#/progress">{t('alreadyKnow')}</a></p>
+      <p className="muted"><a href="#/dashboard">{t('alreadyKnow')}</a></p>
       {reading}
     </div>
   )
@@ -113,7 +113,7 @@ export function Today({ q }: { q: Quran }) {
           <h2>{t('progress')}</h2>
           <p className="figure"><strong>{roundPages(pages)}</strong> <span>{t('pagesOfShort')}</span></p>
           <div className="juz-bar" role="img" aria-label={t('pagesOf', { n: roundPages(pages) })}>{juz.map((x, i) => <i key={i} title={t('juzN', { n: i + 1 })}><b style={{ blockSize: `${x > 0 ? Math.max(12, x * 100) : 0}%` }} /></i>)}</div>
-          <a href="#/progress">{t('seeProgress')}</a>
+          <a href="#/dashboard">{t('seeProgress')}</a>
           <h2>{t('week')}</h2>
           <ol className="week">{week.map((d) => (
             <li key={d} className={s.log[d] ? 'on' : ''} aria-label={`${formatDay(lang, d)}: ${t(s.log[d] ? 'practised' : 'notPractised')}`}><i>{s.log[d] && <Icon name="check" />}</i><span aria-hidden="true">{formatDay(lang, d, { weekday: lang === 'ar' ? 'narrow' : 'short' })}</span></li>
