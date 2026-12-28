@@ -7,6 +7,9 @@ interface Phone {
   googleSignIn(o: { clientId: string }): Promise<{ idToken: string }>
   /** Keeps the screen on while something long is under way. */
   keepAwake(o: { on: boolean }): Promise<void>
+  copy(o: { text: string }): Promise<void>
+  /** Opens the phone's own share menu. */
+  share(o: { title: string; text: string }): Promise<void>
   /** Lets the person choose where to save a text file. */
   saveFile(o: { name: string; type: string; text: string }): Promise<{ saved: boolean }>
 }

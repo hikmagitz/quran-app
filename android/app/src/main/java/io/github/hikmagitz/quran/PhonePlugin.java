@@ -1,6 +1,8 @@
 package io.github.hikmagitz.quran;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.CancellationSignal;
@@ -75,6 +77,20 @@ public class PhonePlugin extends Plugin {
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             call.resolve();
         });
+    }
+
+    @PluginMethod
+    public void copy(PluginCall call) {
+        ClipboardManager clipboard = getContext().getSystemService(ClipboardManager.class);
+        clipboard.setPrimaryClip(ClipData.newPlainText("Hifz", call.getString("text", "")));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void share(PluginCall call) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, call.getString("text", ""));
+        getActivity().startActivity(Intent.createChooser(send, call.getString("title")));
+        call.resolve();
     }
 
     @PluginMethod

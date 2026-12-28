@@ -6,7 +6,7 @@ import { cleanName, currentStreak, NAME_MAX, readCode, showCode } from '../lib/f
 import { accept, addByCode, changeMe, keepInvite, loadFriends, remove, turnOff, turnOn, useFriends, type Friend } from '../lib/friends'
 import { dayKey } from '../lib/hifz'
 import { formatDay, useT } from '../lib/i18n'
-import { native } from '../lib/native'
+import { native, phone } from '../lib/native'
 
 /** Invitations made in the Android app open the website, because the app has no address of its own. */
 const SITE = 'https://hikmagitz.github.io/quran-app/'
@@ -77,10 +77,11 @@ export function Friends({ invite }: { invite: string }) {
   const me = f.me
   const link = `${native ? SITE : location.origin + location.pathname}#/friends/${me.code}`
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setNote({ text: t('copied'), bad: false }) }
+    try { await (native ? phone.copy({ text: link }) : navigator.clipboard.writeText(link)); setNote({ text: t('copied'), bad: false }) }
     catch { setNote({ text: t('copyFailed'), bad: true }) }
   }
-  const share = () => { navigator.share({ title: t('friends'), url: link }).catch((e) => { if (e?.name !== 'AbortError') void copy() }) }
+  const canShare = native || 'share' in navigator
+  const share = () => { (native ? phone.share({ title: t('friends'), text: link }) : navigator.share({ title: t('friends'), url: link })).catch((e) => { if (e?.name !== 'AbortError') void copy() }) }
   const add = (e: FormEvent) => {
     e.preventDefault()
     const c = readCode(code)
@@ -155,8 +156,8 @@ export function Friends({ invite }: { invite: string }) {
       <p className="muted">{t('friendInviteNote')}</p>
       <p>{t('friendCode')}: <bdi className="friend-code">{showCode(me.code)}</bdi></p>
       <div className="study-tools">
-        {'share' in navigator && <button type="button" className="btn primary" onClick={share}>{t('shareLink')}</button>}
-        <button type="button" className={'share' in navigator ? 'btn' : 'btn primary'} onClick={() => void copy()}>{t('copyLink')}</button>
+        {canShare && <button type="button" className="btn primary" onClick={share}>{t('shareLink')}</button>}
+        <button type="button" className={canShare ? 'btn' : 'btn primary'} onClick={() => void copy()}>{t('copyLink')}</button>
       </div>
     </section>,
     <section>
