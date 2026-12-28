@@ -14,6 +14,9 @@ const project: FirebaseOptions | null = {
   appId: '1:509430978392:web:e6b07519209d3d75f5772d',
 }
 
+/** The web client that Firebase made for Google sign-in. The Android app asks for tokens in its name. */
+export const googleClientId = '509430978392-rcrm6giop961eufe2f1dem9ttdq1uqfp.apps.googleusercontent.com'
+
 /** `VITE_FIREBASE_EMULATOR=1 npm run dev` uses the local emulators instead. */
 export const useEmulator = !!import.meta.env.VITE_FIREBASE_EMULATOR
 export const firebaseConfig: FirebaseOptions | null = useEmulator ? { projectId: 'demo-quran', apiKey: 'demo', authDomain: 'localhost' } : project

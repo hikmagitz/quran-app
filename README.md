@@ -16,6 +16,19 @@ Quran data and the memorization logic.
 The text, translations and fonts are part of the app. Recitations stream from everyayah.com, so
 listening needs an internet connection.
 
+## Android app
+
+`android/` wraps the site in an Android app with [Capacitor](https://capacitorjs.com). The app holds its own copy of the
+site, so changes reach phones only through a new APK. You need Node.js 24, JDK 21 and the Android SDK.
+
+1. Put the signing key (`hifz.jks` and `keystore.properties`) in `android/`. Never commit it. Without the same key, a
+   new APK cannot update the installed app.
+2. Raise `versionCode` in `android/app/build.gradle`.
+3. Run `npm run build`, `npx cap sync android`, then `./gradlew assembleRelease` in `android/`.
+
+Google sign-in needs an Android app registered in the Firebase project, with the package name
+`io.github.hikmagitz.quran` and the SHA-1 fingerprint of the signing key. No `google-services.json` is needed.
+
 ## How memorization works
 
 1. **Lesson.** The plan picks the next unlearned verses up to your daily amount. Each lesson goes

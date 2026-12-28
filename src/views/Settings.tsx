@@ -6,6 +6,7 @@ import { VerseText } from '../components/Verse'
 import { dayKey, memorizedMap } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
+import { native, phone } from '../lib/native'
 import { player } from '../lib/player'
 import { RECITERS, type Quran } from '../lib/quran'
 import { getState, parseState, setState, useStore } from '../lib/store'
@@ -18,8 +19,10 @@ export function Settings({ q }: { q: Quran }) {
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null)
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(getState())], { type: 'application/json' }))
-    const a = Object.assign(document.createElement('a'), { href: url, download: `quran-progress-${dayKey()}.json` })
+    const name = `quran-progress-${dayKey()}.json`, type = 'application/json', text = JSON.stringify(getState())
+    if (native) return void phone.saveFile({ name, type, text }).catch((e) => console.error('Could not save the backup', e))
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = Object.assign(document.createElement('a'), { href: url, download: name })
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }

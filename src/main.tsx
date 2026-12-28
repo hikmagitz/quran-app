@@ -10,7 +10,9 @@ import '@fontsource/scheherazade-new/arabic-400.css'
 import './styles.css'
 import { App } from './App'
 import { startAccounts } from './lib/account'
+import { startNative } from './lib/native'
 
 startAccounts()
+startNative()
 
 createRoot(document.getElementById('root')!).render(<App />)
