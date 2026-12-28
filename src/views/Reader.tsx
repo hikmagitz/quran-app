@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { Choice } from '../components/Choice'
+import { SurahDownload } from '../components/Downloads'
 import { Icon } from '../components/Icon'
 import { useMarking } from '../components/Marking'
 import { TajweedKey } from '../components/TajweedKey'
@@ -7,6 +8,7 @@ import { VerseText } from '../components/Verse'
 import { memorizedMap, memorizedShare } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
+import { native } from '../lib/native'
 import { player, usePlayer } from '../lib/player'
 import { PAGES, type Quran, type Surah } from '../lib/quran'
 import { getState, setState, useStore } from '../lib/store'
@@ -122,6 +124,7 @@ export function VerseReader({ q, surah, ayah }: { q: Quran; surah: Surah; ayah: 
       <div>
         <h1>{names.surah(surah)}</h1>
         <p className="muted">{names.meaning(surah)} · {t(surah.type)} · {t('verses', { n: surah.count })}</p>
+        {native && <SurahDownload q={q} surah={surah} />}
       </div>
       <ReaderTools q={q} mode="verses" at={() => { const { last } = getState(); return last >= from && last <= to ? last : from }} />
       <SurahHead q={q} surah={surah} tajweed={s.tajweed} />

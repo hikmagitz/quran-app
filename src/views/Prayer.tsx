@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Choice } from '../components/Choice'
 import { Icon } from '../components/Icon'
+import { Notice } from '../components/Notice'
 import { addDays } from '../lib/hifz'
 import { formatDay, formatHijri, formatTime, useT, type Lang } from '../lib/i18n'
 import { dayAt, findCities, loadCities, locate, METHOD_IDS, methodFor, nextPrayer, prayerDay, TIMES, type Cities, type Place, type PrayerSettings } from '../lib/prayer'
@@ -58,7 +59,7 @@ function PlacePicker({ onPick }: { onPick: (p: Place) => void }) {
         <Icon name="search" />
         <input type="search" value={text} onChange={(e) => search(e.target.value)} placeholder={t('searchCity')} aria-label={t('searchCity')} autoComplete="off" />
       </div>
-      {error && <p className="bad" role="alert">{t(error)}</p>}
+      {error && <Notice bad onClose={() => setError(null)}>{t(error)}</Notice>}
       {hits.length > 0 && <ul className="places">{hits.map((p) => {
         const n = placeName(lang, p)
         return <li key={`${p.lat},${p.lon},${p.names[0]}`}><button type="button" onClick={() => onPick(p)}><strong>{n.city}</strong><span className="muted">{n.country}</span></button></li>

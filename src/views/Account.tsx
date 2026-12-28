@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Choice } from '../components/Choice'
 import { Icon } from '../components/Icon'
+import { Notice } from '../components/Notice'
 import { deleteAccount, openAccounts, resetPassword, signInEmail, signInGoogle, signOutSafely, sync, useAccount } from '../lib/account'
 import { useT, type Key } from '../lib/i18n'
 
@@ -44,7 +45,7 @@ export function Account() {
     } finally { setBusy(false) }
   }
   const submit = (e: FormEvent) => { e.preventDefault(); void attempt(() => signInEmail(email.trim(), password, create)) }
-  const message = note && <p role={note.bad ? 'alert' : 'status'} className={note.bad ? 'bad' : ''}>{t(note.key)}</p>
+  const message = note && <Notice bad={note.bad} onClose={() => setNote(null)}>{t(note.key)}</Notice>
 
   if (a.status === 'failed') return <div className="empty"><p>{t('eNetwork')}</p><button type="button" className="btn primary" onClick={() => location.reload()}>{t('reload')}</button></div>
   if (a.status === 'off' || a.status === 'loading') return <p className="empty" role="status">{t('accountLoading')}</p>

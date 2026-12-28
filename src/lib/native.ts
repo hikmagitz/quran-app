@@ -5,6 +5,8 @@ import { App } from '@capacitor/app'
 interface Phone {
   /** Rejects with the code `auth/user-cancelled` when the person closes the Google window. */
   googleSignIn(o: { clientId: string }): Promise<{ idToken: string }>
+  /** Keeps the screen on while something long is under way. */
+  keepAwake(o: { on: boolean }): Promise<void>
   /** Lets the person choose where to save a text file. */
   saveFile(o: { name: string; type: string; text: string }): Promise<{ saved: boolean }>
 }

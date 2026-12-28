@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { onPhone, source } from './downloads'
 import { audioUrl, loadTimings, type Quran } from './quran'
 import { getState } from './store'
 
@@ -34,6 +35,8 @@ class Player {
   private state = idle
   private listeners = new Set<() => void>()
   private audio: HTMLAudioElement | null = null
+  /** The address of a downloaded verse, held in memory until the next one. */
+  private copy = ''
   private preload: HTMLAudioElement | null = null
   private quran!: Quran
   private timer = 0
@@ -92,12 +95,17 @@ class Player {
     const timed = basmala ? null : loadTimings(reciter).then((t) => { if (turn === this.turn) this.segments = t[verse] ?? [] })
 
     const audio = (this.audio ??= new Audio())
-    audio.src = basmala ? audioUrl(reciter, 1, 1) : audioUrl(reciter, s.id, ayah)
+    const from = basmala ? source(reciter, 1, 1) : source(reciter, s.id, ayah)
     audio.onended = () => { if (turn === this.turn) this.ended() }
     audio.onerror = () => { if (turn === this.turn) { cancelAnimationFrame(this.frame); this.set({ status: 'error', words: null }) } }
     audio.onplaying = () => { if (turn === this.turn) { this.set({ status: 'playing' }); this.track(turn) } }
-    if (clip) {
-      this.set({ status: 'loading' })
+    const load = (url: string) => {
+      if (this.copy) URL.revokeObjectURL(this.copy)
+      this.copy = url.startsWith('blob:') ? url : ''
+      audio.src = url
+    }
+    const begin = () => {
+      if (!clip) return this.start()
       void timed!.then(() => {
         if (turn !== this.turn) return
         // Without timings for this verse, the whole verse plays.
@@ -108,13 +116,27 @@ class Player {
         else audio.addEventListener('loadedmetadata', seek, { once: true })
         if (this.state.status === 'loading') this.start()
       })
-    } else this.start()
+    }
+    this.set({ status: 'loading' })
+    // Without a wait here, browsers see that the person's tap started the sound.
+    if (typeof from === 'string') { load(from); begin() }
+    else {
+      void from.then((url) => {
+        if (turn !== this.turn) { if (url.startsWith('blob:')) URL.revokeObjectURL(url); return }
+        load(url)
+        // The person may have pressed pause meanwhile.
+        if (clip || this.state.status === 'loading') begin()
+      })
+    }
 
     if (verse < this.state.to) {
       const n = verse + 1
-      this.preload ??= new Audio()
-      this.preload.preload = 'auto'
-      this.preload.src = audioUrl(reciter, this.quran.surahOf(n).id, this.quran.ayahOf(n))
+      const surah = this.quran.surahOf(n).id
+      if (!onPhone(reciter, surah)) {
+        this.preload ??= new Audio()
+        this.preload.preload = 'auto'
+        this.preload.src = audioUrl(reciter, surah, this.quran.ayahOf(n))
+      }
     }
   }
 

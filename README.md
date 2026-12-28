@@ -26,6 +26,9 @@ site, so changes reach phones only through a new APK. You need Node.js 24, JDK 2
 2. Raise `versionCode` in `android/app/build.gradle`.
 3. Run `npm run build`, `npx cap sync android`, then `./gradlew assembleRelease` in `android/`.
 
+In the app, recitations can be downloaded (`src/lib/downloads.ts`), so they play without a connection. Progress made
+offline stays on the phone and is saved to the account when the connection returns.
+
 Google sign-in needs an Android app registered in the Firebase project, with the package name
 `io.github.hikmagitz.quran` and the SHA-1 fingerprint of the signing key. No `google-services.json` is needed.
 
