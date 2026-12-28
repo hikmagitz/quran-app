@@ -331,6 +331,21 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
 .page-mark { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
 .page-mark .known { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--lapis); }
 .toast { position: fixed; inset-block-end: calc(var(--player, 0px) + 24px); inset-inline: 16px; margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); padding: 8px 18px; border-radius: 10px; background: var(--surface); border: 1px solid var(--lapis); display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 24px rgb(0 0 0 / .15); z-index: 5; }
+.toast .icon-btn { margin-inline-end: -10px; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding-inline-start: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.notice.bad { border-color: var(--bad); }
+.notice > span { padding-block: 10px; }
+
+/* Recitations kept on the phone */
+.dl-surah { margin-block-start: 10px; display: grid; gap: 10px; justify-items: start; }
+.dl-here { display: flex; align-items: center; gap: 6px; color: var(--lapis); font-weight: 600; }
+.dl-now { display: grid; gap: 8px; justify-items: start; width: 100%; }
+.dl-now progress { width: 100%; height: 8px; accent-color: var(--lapis); }
+.dl-list { width: 100%; }
+.dl-list summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--lapis); font-weight: 600; }
+.dl-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-block-end: 1px solid var(--line); }
+.dl-list li small { font-weight: 400; margin-inline-start: 8px; }
+.dl-list .link { min-height: 44px; }
 
 /* Settings */
 .settings { max-width: 860px; }
@@ -428,5 +443,4 @@ a.cell:hover { outline: 2px solid var(--lapis); outline-offset: 1px; }
 .friend-list li + li { border-block-start: 1px solid var(--line); }
 .friend-list .who { flex: 1 1 260px; }
 .friend-list .avatar { width: 48px; height: 48px; font-size: 18px; }
-.friend-list ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.friend-list ul li { padding: 0; border: 0; }
+.friend-streak { color: var(--ink); font-weight: 600; }

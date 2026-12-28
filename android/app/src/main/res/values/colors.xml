@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lapis">#1D4F91</color>
+    <!-- The page colour in src/styles.css, seen behind the status and navigation bars -->
+    <color name="page">#FFFFFF</color>
+</resources>

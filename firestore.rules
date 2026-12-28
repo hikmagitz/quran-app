@@ -25,10 +25,8 @@ service cloud.firestore {
       allow create, update: if signedIn() && me() == uid && validProfile(request.resource.data);
     }
     function validProfile(d) {
-      return d.keys().hasOnly(['name', 'code', 'pages', 'surahs', 'streak', 'last', 'updatedAt'])
+      return d.keys().hasOnly(['name', 'code', 'streak', 'last', 'updatedAt'])
         && validName(d.name) && d.code is string && d.code.size() == 8
-        && d.pages is number && d.pages >= 0 && d.pages <= 604
-        && d.surahs is int && d.surahs >= 0 && d.surahs <= 114
         && d.streak is int && d.streak >= 0
         && d.last is string && d.last.size() <= 10
         && d.updatedAt == request.time;

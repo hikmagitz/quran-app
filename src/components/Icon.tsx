@@ -18,6 +18,7 @@ const PATHS = {
   mosque: <path d="M3.5 20h17M5.5 20v-7h13v7M6.5 13c0-3.6 3.6-4.4 5.5-7 1.9 2.6 5.5 3.4 5.5 7M12 6V3.5M10 20v-2.5a2 2 0 014 0V20" />,
   pin: <><path d="M12 21c4.5-4.6 6.5-8 6.5-11a6.5 6.5 0 00-13 0c0 3 2 6.4 6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
+  download: <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   start: <path d="M15 5l-7 7 7 7" />,
   end: <path d="M9 5l7 7-7 7" />,

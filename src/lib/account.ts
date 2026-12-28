@@ -76,6 +76,8 @@ async function run() {
     writeBase(base = null)
     setState(emptyProgress())
   }
+  // The 'online' event syncs again, so there is no need to wait for a request to fail.
+  if (!navigator.onLine) { set({ sync: 'error' }); return false }
   set({ sync: 'saving' })
   const sent = mine()
   try {

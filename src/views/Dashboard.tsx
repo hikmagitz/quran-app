@@ -4,11 +4,12 @@ import { FriendsCard } from '../components/FriendsCard'
 import { Icon } from '../components/Icon'
 import { useMarking } from '../components/Marking'
 import { accountsAvailable } from '../lib/account'
-import { dayKey, memorizedMap, memorizedPages, memorizedShare, roundPages, streak } from '../lib/hifz'
+import { dayKey, memorizedMap, memorizedShare, streak } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import { useNames } from '../lib/names'
 import { PAGES, type Quran, type Surah } from '../lib/quran'
 import { useStore } from '../lib/store'
+import { memorizedPages, roundPages } from './Today'
 
 export function Dashboard({ q }: { q: Quran }) {
   const s = useStore()

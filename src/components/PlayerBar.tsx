@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useT } from '../lib/i18n'
+import { native } from '../lib/native'
 import { player, usePlayer } from '../lib/player'
 import type { Quran } from '../lib/quran'
 import { setState, useStore } from '../lib/store'
@@ -42,7 +43,7 @@ export function PlayerBar({ q }: { q: Quran }) {
         <p className="player-now" role="status">
           <strong>{names.surah(surah)} <bdi>{surah.id}:{q.ayahOf(p.verse)}</bdi></strong>
           <span className={p.status === 'error' ? 'bad' : ''}>
-            {p.status === 'error' ? t('audioError') : p.status === 'waiting' ? t('yourTurn') : <>{names.reciter(s.reciter)}{s.repeat > 1 && <bdi> · {p.pass}/{s.repeat}</bdi>}</>}
+            {p.status === 'error' ? t(native ? 'audioOffline' : 'audioError') : p.status === 'waiting' ? t('yourTurn') : <>{names.reciter(s.reciter)}{s.repeat > 1 && <bdi> · {p.pass}/{s.repeat}</bdi>}</>}
           </span>
         </p>
         <button type="button" className="icon-btn options-btn" title={t('options')} aria-label={t('options')} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="sliders" /></button>

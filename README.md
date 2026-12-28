@@ -16,6 +16,22 @@ Quran data and the memorization logic.
 The text, translations and fonts are part of the app. Recitations stream from everyayah.com, so
 listening needs an internet connection.
 
+## Android app
+
+`android/` wraps the site in an Android app with [Capacitor](https://capacitorjs.com). The app holds its own copy of the
+site, so changes reach phones only through a new APK. You need Node.js 24, JDK 21 and the Android SDK.
+
+1. Put the signing key (`hifz.jks` and `keystore.properties`) in `android/`. Never commit it. Without the same key, a
+   new APK cannot update the installed app.
+2. Raise `versionCode` in `android/app/build.gradle`.
+3. Run `npm run build`, `npx cap sync android`, then `./gradlew assembleRelease` in `android/`.
+
+In the app, recitations can be downloaded (`src/lib/downloads.ts`), so they play without a connection. Progress made
+offline stays on the phone and is saved to the account when the connection returns.
+
+Google sign-in needs an Android app registered in the Firebase project, with the package name
+`io.github.hikmagitz.quran` and the SHA-1 fingerprint of the signing key. No `google-services.json` is needed.
+
 ## How memorization works
 
 1. **Lesson.** The plan picks the next unlearned verses up to your daily amount. Each lesson goes
@@ -27,6 +43,9 @@ listening needs an internet connection.
    some of its pages in Dashboard, or any page under its text in mushaf page view.
 
 Without an account, progress is kept in the browser (localStorage). Settings > Backup saves or moves it.
+
+**Streak.** A day counts once the reader was in use for a minute, by reading or listening (`src/lib/reading.ts`), or when something
+was learned or revised.
 
 ## Accounts
 
@@ -45,7 +64,7 @@ While that file holds `null`, accounts are hidden from the Dashboard. To develop
 ## Friends
 
 People with an account can turn on Friends, choose a name and share a code or link. The other person sends a request, and once
-it is accepted both see each other's name, pages, complete surahs, streak and last day of practice, never an email or the verses.
+it is accepted both see each other's name, streak and last active day, never an email or what they memorized.
 
 `profiles` holds what friends see, `codes` finds the person behind a code, and `friendships` has one document per pair.
 `firestore.rules` enforces who can read and change each of them. Publish the rules in the Firebase console **before** a version of

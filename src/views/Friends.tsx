@@ -1,10 +1,15 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
+import { Notice } from '../components/Notice'
 import { openAccounts, useAccount } from '../lib/account'
 import { cleanName, currentStreak, NAME_MAX, readCode, showCode } from '../lib/friend-data'
 import { accept, addByCode, changeMe, keepInvite, loadFriends, remove, turnOff, turnOn, useFriends, type Friend } from '../lib/friends'
 import { dayKey } from '../lib/hifz'
 import { formatDay, useT } from '../lib/i18n'
+import { native } from '../lib/native'
+
+/** Invitations made in the Android app open the website, because the app has no address of its own. */
+const SITE = 'https://hikmagitz.github.io/quran-app/'
 
 export function Friends({ invite }: { invite: string }) {
   const a = useAccount()
@@ -56,7 +61,7 @@ export function Friends({ invite }: { invite: string }) {
   )
   if (!signedIn || f.status !== 'ready') return page(<p className="empty" role="status">{t('friendsLoading')}</p>)
 
-  const message = note && <p role={note.bad ? 'alert' : 'status'} className={note.bad ? 'bad' : ''}>{note.text}</p>
+  const message = note && <Notice bad={note.bad} onClose={() => setNote(null)}>{note.text}</Notice>
   const nameField = <label>{t('friendName')}<input type="text" required maxLength={NAME_MAX} autoComplete="nickname" dir="auto" value={name} onChange={(e) => setName(e.target.value)} /></label>
 
   if (!f.me) return page(
@@ -70,7 +75,7 @@ export function Friends({ invite }: { invite: string }) {
   )
 
   const me = f.me
-  const link = `${location.origin}${location.pathname}#/friends/${me.code}`
+  const link = `${native ? SITE : location.origin + location.pathname}#/friends/${me.code}`
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setNote({ text: t('copied'), bad: false }) }
     catch { setNote({ text: t('copyFailed'), bad: true }) }
@@ -116,13 +121,10 @@ export function Friends({ invite }: { invite: string }) {
     ),
     <section>
       <h2>{t('friendsYours')}</h2>
+      <p className="muted">{t('streakRule')}</p>
       {mine.length === 0 ? <p className="muted">{t('friendsNone')}</p> : (
         <ul className="friend-list">{mine.map((x) => row(x, x.stats && <>
-          <ul>
-            <li>{t('friendPages', { n: x.stats.pages })}</li>
-            <li>{t('friendSurahs', { n: x.stats.surahs })}</li>
-            <li>{t('friendStreak', { n: currentStreak(x.stats, today) })}</li>
-          </ul>
+          <p className="friend-streak">{t('friendStreak', { n: currentStreak(x.stats, today) })}</p>
           {x.stats.last ? t('friendLast', { date: formatDay(lang, x.stats.last, { day: 'numeric', month: 'long' }) }) : t('friendNever')}
         </>, removing === x.uid ? (
           <div className="group">

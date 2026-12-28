@@ -3,6 +3,7 @@ import { addKnown, dayKey, forget, type Passage, type Range } from '../lib/hifz'
 import { useT } from '../lib/i18n'
 import type { Quran } from '../lib/quran'
 import { getState, setState } from '../lib/store'
+import { Notice } from './Notice'
 
 /** Marks verses as memorized or removes them, with a message that can undo the last change. */
 export function useMarking(q: Quran) {
@@ -13,6 +14,6 @@ export function useMarking(q: Quran) {
     setUndo({ text: t(add ? 'marked' : 'removed', { s: name }), passages })
     setState({ passages: add ? addKnown(q, passages, range, dayKey()) : forget(passages, range) })
   }
-  const toast = undo && <div className="toast" role="status">{undo.text}<button type="button" className="link" onClick={() => { setState({ passages: undo.passages }); setUndo(null) }}>{t('undo')}</button></div>
+  const toast = undo && <Notice toast onClose={() => setUndo(null)}>{undo.text} <button type="button" className="link" onClick={() => { setState({ passages: undo.passages }); setUndo(null) }}>{t('undo')}</button></Notice>
   return { mark, toast }
 }

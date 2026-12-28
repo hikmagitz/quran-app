@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react'
 import { followAccount, session } from './account'
 import { statsOf, type Friendship, type Profile, type Stats } from './friend-data'
 import { dayKey } from './hifz'
-import type { Quran } from './quran'
 import { getState } from './store'
 
 export interface Friend extends Friendship { stats: Stats | null }
@@ -20,18 +19,17 @@ const listeners = new Set<() => void>()
 const set = (p: Partial<Friends>) => { friends = { ...friends, ...p }; listeners.forEach((l) => l()) }
 export const useFriends = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l) } }, () => friends)
 
-let q: Quran | null = null
 let uid = ''
 /** Whose progress is on this device for certain: before the first sync it may still be someone else's. */
 let savedUid = ''
 
 const must = () => { const s = session(); if (!s || s.uid !== uid) throw new Error('signed out'); return s }
-const stats = () => statsOf(q!, getState(), dayKey())
+const stats = () => statsOf(getState().log, dayKey())
 
-/** Sends friends the latest totals, if this person shares them and they changed. */
+/** Sends friends the latest streak, if this person shares it and it changed. */
 async function share() {
   const s = session(), me = friends.me
-  if (!s || !me || !q || savedUid !== s.uid || uid !== s.uid) return
+  if (!s || !me || savedUid !== s.uid || uid !== s.uid) return
   const now = stats()
   if ((Object.keys(now) as (keyof Stats)[]).every((k) => now[k] === me[k])) return
   try {
@@ -63,9 +61,7 @@ export async function loadFriends() {
   }
 }
 
-export function initFriends(quran: Quran) {
-  if (q) return
-  q = quran
+export function startFriends() {
   const changed = () => {
     const now = session()?.uid ?? ''
     if (now === uid) return
@@ -80,7 +76,7 @@ export function initFriends(quran: Quran) {
 /** Fails until progress is synced, so that nothing wrong is shared. */
 export async function turnOn(name: string) {
   const s = must()
-  if (!q || savedUid !== s.uid) throw new Error('not synced yet')
+  if (savedUid !== s.uid) throw new Error('not synced yet')
   const me = await s.cloud.openFriends(s.uid, name, stats())
   if (uid === s.uid) set({ me, list: [] })
 }

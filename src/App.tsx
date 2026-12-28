@@ -2,7 +2,6 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Icon, type IconName } from './components/Icon'
 import { PlayerBar } from './components/PlayerBar'
 import { accountsAvailable } from './lib/account'
-import { initFriends } from './lib/friends'
 import { useT, type Key } from './lib/i18n'
 import { player } from './lib/player'
 import { loadQuran, PAGES, TOTAL, type Quran } from './lib/quran'
@@ -40,7 +39,7 @@ export function App() {
   const [failed, setFailed] = useState(false)
   const [view = '', a = '', b = ''] = useHash().replace(/^#\/?/, '').split('/')
 
-  useEffect(() => { loadQuran().then((x) => { player.init(x); initFriends(x); setQ(x) }, () => setFailed(true)) }, [])
+  useEffect(() => { loadQuran().then((x) => { player.init(x); setQ(x) }, () => setFailed(true)) }, [])
   useEffect(() => {
     const root = document.documentElement
     root.lang = lang
